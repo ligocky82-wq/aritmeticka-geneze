@@ -1,0 +1,21 @@
+name: Arithmetic Genesis
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    env:
+      LEAN_NUM_THREADS: 1
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - run: sudo apt-get update && sudo apt-get install -y elan
+      - run: elan toolchain install "$(cat lean-toolchain)"
+      - run: lake exe cache get
+      - run: lake build
+      - run: lake env lean AritmetickaGeneze.lean
+      - run: lake env lean Audit.lean
+      - run: lake env lean Validation.lean
+      - run: python3 check.py
+      - run: git diff --exit-code -- lake-manifest.json
