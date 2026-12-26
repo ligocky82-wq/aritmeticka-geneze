@@ -38,6 +38,14 @@ Pellova orbita je společný základ. Fyzikální výpočty nevyžadují všechn
 
 **Výsledky.** Úplná čtvercová norma 14712 = 14688 + 24 dává g = (14712 − 24)/36 = 408. Pro x = 577 je H = 27 + g/x + 169/(4x) − 1/x − 2/(27g) = 22070756/794529. Obě větve sdílejí jediný pár num, den. Model α⁻¹ = 137 + 1/H dává 3024488101/22070756. Přímá projekce mₑ/mₚ = 1/[1836(1 + H/(2g²))] dává 36018648/66135755417. Jde o přesné poměry s kladnými jmenovateli. Odchylky od referencí jsou odděleny v [validaci](docs/Validation.md). Nativní výpočet neobsahuje měření ani π-normalizaci.
 
+### Společná identita obou modelů
+
+Pro μ = mₚ/mₑ je první reziduum 1/H a druhé H·p₂²/(q₂²q₈). Vynásobením H vypadne.
+
+**(α⁻¹ − 137)(μ − 1836) = p₂²/(q₂²q₈) = 9/(4·408) = 3/544.**
+
+V prostoru kladných racionálních reziduí platí v obou směrech t ↦ (3/544)/t. Dvojí aplikace vrací t. Pro každé nenulové t má rovnice t·u = 3/544 právě jedno racionální řešení. Důkazy jsou v UDG.ResidualTransfer, zejména product_invariant, transfer_unique, involution a both_directions. H je společné oběma modelům, takže druhé reziduum není nezávislým ověřením prvního. Srovnání s měřením je ve validaci.
+
 ## Reprodukce / Reproduction
 
 Linux, elan, Git, curl, Python 3. Z čisté kopie spusťte tyto příkazy v kořeni projektu. Run these commands from a fresh project checkout.
@@ -60,3 +68,5 @@ Audit vytváří GenesisII.tsv a Dependencies.tsv. První část reprodukuje kon
 The project exposes one entry point backed by six internal modules, AritmetickaGeneze.lean. It combines the unit-word generator, Pell dynamics, finite prime filters, residual inversion, two polarities, four phases, inheritance and Book II geometry. The two readouts share one orbit and one Gram construction. The prime theorems form a parallel branch and are not required inputs for the numerical readouts.
 
 The spatial embedding, five-term rule, assignment of particle weights and direct projection are explicit modeling choices. The exact identities certify their arithmetic. They do not establish a unique physical law or exact agreement with observation. See [validation](docs/Validation.md) for the separate comparison. Audit.lean checks the original 259 roots, traverses the combined module and checks selected model closures. Validation.lean is downstream only. The Python check recomputes all 36 Gram entries, both shifts in each orientation and both ratios with integers and fractions.
+
+For μ = mₚ/mₑ, eliminating the shared H gives (α⁻¹ − 137)(μ − 1836) = 3/544. Division of this exact Pell scale by either positive residual uniquely recovers the other. The map is involutive. The observed central values give a different product.

@@ -231,3 +231,63 @@ end UDG.GeometricClosure
 #print axioms UDG.GeometricClosure.gram_all
 #print axioms TASA.GenezeII.Unified.unified_generation
 
+
+namespace UDG.ResidualTransfer
+open UDG.GeometricClosure UDG.MassRatio
+
+def H : ℚ := (num : ℚ) / den
+def inverseAlpha : ℚ := (alphaInvNumerator : ℚ) / num
+def mu : ℚ := (modelMp : ℚ) / modelMe
+def scale : ℚ := ((orbit 2).1 : ℚ)^2 / (((orbit 2).2 : ℚ)^2 * ((orbit 8).2 : ℚ))
+def transfer (t : ℚ) : ℚ := scale / t
+
+theorem scale_exact : scale = 9 / (4 * 408) ∧ scale = 3 / 544 := by decide
+theorem scale_pos : 0 < scale := by decide
+
+theorem H_pos : 0 < H := by
+  have hn : (0 : ℤ) < num := joint_readout.2.2.2.1
+  have hd : (0 : ℤ) < den := joint_readout.2.2.1
+  exact div_pos (Int.cast_pos.mpr hn) (Int.cast_pos.mpr hd)
+
+theorem model_residuals :
+    inverseAlpha - 137 = 1 / H ∧ mu - 1836 = H * scale := by decide
+
+theorem eliminate (h : ℚ) (hh : h ≠ 0) : (1 / h) * (h * scale) = scale := by
+  rw [one_div, ← mul_assoc, inv_mul_cancel₀ hh, one_mul]
+
+theorem product_invariant :
+    (inverseAlpha - 137) * (mu - 1836) = scale := by
+  rw [model_residuals.1, model_residuals.2]
+  exact eliminate H H_pos.ne'
+
+theorem product_exact :
+    (inverseAlpha - 137) * (mu - 1836) = 3 / 544 :=
+  product_invariant.trans scale_exact.2
+
+theorem transfer_pos {t : ℚ} (ht : 0 < t) : 0 < transfer t :=
+  div_pos scale_pos ht
+
+theorem transfer_iff {t u : ℚ} (ht : t ≠ 0) :
+    transfer t = u ↔ t * u = scale := by
+  rw [transfer, div_eq_iff ht, mul_comm u t, eq_comm]
+
+theorem transfer_unique {t : ℚ} (ht : t ≠ 0) : ∃! u : ℚ, t * u = scale := by
+  refine ⟨transfer t, (transfer_iff ht).mp rfl, ?_⟩
+  exact fun _ hu => ((transfer_iff ht).mpr hu).symm
+
+theorem involution {t : ℚ} (ht : t ≠ 0) : transfer (transfer t) = t := by
+  have h : transfer t ≠ 0 := div_ne_zero scale_pos.ne' ht
+  exact (transfer_iff h).mpr ((mul_comm _ _).trans ((transfer_iff ht).mp rfl))
+
+theorem positive_pair : 0 < inverseAlpha - 137 ∧ 0 < mu - 1836 := by
+  rw [model_residuals.1, model_residuals.2]
+  exact ⟨one_div_pos.mpr H_pos, mul_pos H_pos scale_pos⟩
+
+theorem both_directions :
+    transfer (inverseAlpha - 137) = mu - 1836 ∧
+    transfer (mu - 1836) = inverseAlpha - 137 := by
+  have h := (transfer_iff positive_pair.1.ne').mpr product_invariant
+  exact ⟨h, (congrArg transfer h.symm).trans (involution positive_pair.1.ne')⟩
+end UDG.ResidualTransfer
+#print axioms UDG.ResidualTransfer.both_directions
+#print axioms UDG.ResidualTransfer.transfer_unique

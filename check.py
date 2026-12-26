@@ -50,3 +50,7 @@ alpha=1+g/m+1/H
 ratio=F(k**3,d*omega)/(1+H/(2*g*g))
 assert (H,alpha,ratio)==(F(22070756,794529),F(3024488101,22070756),F(36018648,66135755417))
 print('36 Gram entries, 12 events, period',period,'lift',lift,'cube',cube,'g',g,'H',H,'alpha^-1',alpha,'me/mp',ratio)
+scale=F(d*d,k*k*y)
+assert scale==F(3,544)==(alpha-137)*(1/ratio-1836)
+assert scale/(alpha-137)==1/ratio-1836 and scale/(1/ratio-1836)==alpha-137
+print('Joint model invariant',scale)

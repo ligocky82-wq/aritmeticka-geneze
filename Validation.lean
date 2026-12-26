@@ -29,3 +29,12 @@ theorem mass_ppm :
     10^12*(modelMp*obsN-modelMe*obsD) < 281220*modelMp*obsN := by decide
 end UDG.Validation
 
+
+namespace UDG.Validation
+open UDG.MassRatio
+def referenceProduct : ℚ :=
+  ((alphaRefN : ℚ) / alphaRefD - 137) * ((obsD : ℚ) / obsN - 1836)
+theorem reference_distinct :
+    referenceProduct = 7483198096029823973 / 1361542553722250000000 ∧
+    referenceProduct < UDG.ResidualTransfer.scale := by decide
+end UDG.Validation
