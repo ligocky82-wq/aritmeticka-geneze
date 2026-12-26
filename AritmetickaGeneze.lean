@@ -243,48 +243,75 @@ def mu : ℚ := (modelMp : ℚ) / modelMe
 def scale : ℚ := ((orbit 2).1 : ℚ)^2 / (((orbit 2).2 : ℚ)^2 * ((orbit 8).2 : ℚ))
 def transfer (t : ℚ) : ℚ := scale / t
 
-theorem scale_exact : scale = 9 / (4 * 408) ∧ scale = 3 / 544 := by decide
-theorem scale_pos : 0 < scale := by decide
+attribute [-instance] Rat.instNormedField Rat.instDenselyNormedField Rat.instNormedAddCommGroup Int.instNormedCommRing Int.instNormMulClass NormedField.toNormedCommRing NormedCommRing.toNonUnitalNormedCommRing NormedDivisionRing.toNormedRing NormMulClass.toNoZeroDivisors in
+theorem scale_exact : scale = 9 / (4 * 408) ∧ scale = 3 / 544 := by
+  have hp : (orbit 2).1 = 3 := by decide
+  have hq : (orbit 2).2 = 2 := by decide
+  have hg : (orbit 8).2 = 408 := by decide
+  unfold scale
+  rw [hp, hq, hg]
+  norm_num
+attribute [-instance] Rat.instNormedField Rat.instDenselyNormedField Rat.instNormedAddCommGroup Int.instNormedCommRing Int.instNormMulClass NormedField.toNormedCommRing NormedCommRing.toNonUnitalNormedCommRing NormedDivisionRing.toNormedRing NormMulClass.toNoZeroDivisors in
+theorem scale_pos : 0 < scale := by rw [scale_exact.2]; norm_num
 
+attribute [-instance] Rat.instNormedField Rat.instDenselyNormedField Rat.instNormedAddCommGroup Int.instNormedCommRing Int.instNormMulClass NormedField.toNormedCommRing NormedCommRing.toNonUnitalNormedCommRing NormedDivisionRing.toNormedRing NormMulClass.toNoZeroDivisors in
 theorem H_pos : 0 < H := by
   have hn : (0 : ℤ) < num := joint_readout.2.2.2.1
   have hd : (0 : ℤ) < den := joint_readout.2.2.1
   exact div_pos (Int.cast_pos.mpr hn) (Int.cast_pos.mpr hd)
 
+attribute [-instance] Rat.instNormedField Rat.instDenselyNormedField Rat.instNormedAddCommGroup Int.instNormedCommRing Int.instNormMulClass NormedField.toNormedCommRing NormedCommRing.toNonUnitalNormedCommRing NormedDivisionRing.toNormedRing NormMulClass.toNoZeroDivisors in
 theorem model_residuals :
-    inverseAlpha - 137 = 1 / H ∧ mu - 1836 = H * scale := by decide
+    inverseAlpha - 137 = 1 / H ∧ mu - 1836 = H * scale := by
+  have halphaInvNumerator : alphaInvNumerator = 96783619232 := by decide
+  have hnum : num = 706264192 := by decide
+  have hden : den = 25424928 := by decide
+  have hmodelMp : modelMp = 124339452872306688 := by decide
+  have hmodelMe : modelMe = 67717363433472 := by decide
+  unfold inverseAlpha mu H
+  rw [scale_exact.2, halphaInvNumerator, hnum, hden, hmodelMp, hmodelMe]
+  norm_num
 
+attribute [-instance] Rat.instNormedField Rat.instDenselyNormedField Rat.instNormedAddCommGroup Int.instNormedCommRing Int.instNormMulClass NormedField.toNormedCommRing NormedCommRing.toNonUnitalNormedCommRing NormedDivisionRing.toNormedRing NormMulClass.toNoZeroDivisors in
 theorem eliminate (h : ℚ) (hh : h ≠ 0) : (1 / h) * (h * scale) = scale := by
   rw [one_div, ← mul_assoc, inv_mul_cancel₀ hh, one_mul]
 
+attribute [-instance] Rat.instNormedField Rat.instDenselyNormedField Rat.instNormedAddCommGroup Int.instNormedCommRing Int.instNormMulClass NormedField.toNormedCommRing NormedCommRing.toNonUnitalNormedCommRing NormedDivisionRing.toNormedRing NormMulClass.toNoZeroDivisors in
 theorem product_invariant :
     (inverseAlpha - 137) * (mu - 1836) = scale := by
   rw [model_residuals.1, model_residuals.2]
   exact eliminate H H_pos.ne'
 
+attribute [-instance] Rat.instNormedField Rat.instDenselyNormedField Rat.instNormedAddCommGroup Int.instNormedCommRing Int.instNormMulClass NormedField.toNormedCommRing NormedCommRing.toNonUnitalNormedCommRing NormedDivisionRing.toNormedRing NormMulClass.toNoZeroDivisors in
 theorem product_exact :
     (inverseAlpha - 137) * (mu - 1836) = 3 / 544 :=
   product_invariant.trans scale_exact.2
 
+attribute [-instance] Rat.instNormedField Rat.instDenselyNormedField Rat.instNormedAddCommGroup Int.instNormedCommRing Int.instNormMulClass NormedField.toNormedCommRing NormedCommRing.toNonUnitalNormedCommRing NormedDivisionRing.toNormedRing NormMulClass.toNoZeroDivisors in
 theorem transfer_pos {t : ℚ} (ht : 0 < t) : 0 < transfer t :=
   div_pos scale_pos ht
 
+attribute [-instance] Rat.instNormedField Rat.instDenselyNormedField Rat.instNormedAddCommGroup Int.instNormedCommRing Int.instNormMulClass NormedField.toNormedCommRing NormedCommRing.toNonUnitalNormedCommRing NormedDivisionRing.toNormedRing NormMulClass.toNoZeroDivisors in
 theorem transfer_iff {t u : ℚ} (ht : t ≠ 0) :
     transfer t = u ↔ t * u = scale := by
   rw [transfer, div_eq_iff ht, mul_comm u t, eq_comm]
 
+attribute [-instance] Rat.instNormedField Rat.instDenselyNormedField Rat.instNormedAddCommGroup Int.instNormedCommRing Int.instNormMulClass NormedField.toNormedCommRing NormedCommRing.toNonUnitalNormedCommRing NormedDivisionRing.toNormedRing NormMulClass.toNoZeroDivisors in
 theorem transfer_unique {t : ℚ} (ht : t ≠ 0) : ∃! u : ℚ, t * u = scale := by
   refine ⟨transfer t, (transfer_iff ht).mp rfl, ?_⟩
   exact fun _ hu => ((transfer_iff ht).mpr hu).symm
 
+attribute [-instance] Rat.instNormedField Rat.instDenselyNormedField Rat.instNormedAddCommGroup Int.instNormedCommRing Int.instNormMulClass NormedField.toNormedCommRing NormedCommRing.toNonUnitalNormedCommRing NormedDivisionRing.toNormedRing NormMulClass.toNoZeroDivisors in
 theorem involution {t : ℚ} (ht : t ≠ 0) : transfer (transfer t) = t := by
   have h : transfer t ≠ 0 := div_ne_zero scale_pos.ne' ht
   exact (transfer_iff h).mpr ((mul_comm _ _).trans ((transfer_iff ht).mp rfl))
 
+attribute [-instance] Rat.instNormedField Rat.instDenselyNormedField Rat.instNormedAddCommGroup Int.instNormedCommRing Int.instNormMulClass NormedField.toNormedCommRing NormedCommRing.toNonUnitalNormedCommRing NormedDivisionRing.toNormedRing NormMulClass.toNoZeroDivisors in
 theorem positive_pair : 0 < inverseAlpha - 137 ∧ 0 < mu - 1836 := by
   rw [model_residuals.1, model_residuals.2]
   exact ⟨one_div_pos.mpr H_pos, mul_pos H_pos scale_pos⟩
 
+attribute [-instance] Rat.instNormedField Rat.instDenselyNormedField Rat.instNormedAddCommGroup Int.instNormedCommRing Int.instNormMulClass NormedField.toNormedCommRing NormedCommRing.toNonUnitalNormedCommRing NormedDivisionRing.toNormedRing NormMulClass.toNoZeroDivisors in
 theorem both_directions :
     transfer (inverseAlpha - 137) = mu - 1836 ∧
     transfer (mu - 1836) = inverseAlpha - 137 := by

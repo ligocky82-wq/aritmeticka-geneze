@@ -40,5 +40,7 @@ def referenceProduct : ℚ :=
   ((alphaRefN : ℚ) / alphaRefD - 137) * ((obsD : ℚ) / obsN - 1836)
 theorem reference_distinct :
     referenceProduct = 7483198096029823973 / 1361542553722250000000 ∧
-    referenceProduct < UDG.ResidualTransfer.scale := by decide
+    referenceProduct < UDG.ResidualTransfer.scale := by
+  rw [UDG.ResidualTransfer.scale_exact.2]
+  norm_num [referenceProduct, alphaRefN, alphaRefD, obsD, obsN]
 end UDG.Validation
