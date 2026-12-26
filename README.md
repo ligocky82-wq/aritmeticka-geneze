@@ -7,7 +7,7 @@ Jednotná diskrétní konstrukce od slov 0 a 1 přes aritmetickou genezi, prvoč
 
 ## Dokumentace a kompletní důkazový korpus
 
-- **[Stáhnout výkladové PDF — Aritmetická geneze v0.1](docs/Aritmeticka-geneze-v0.1.pdf)** · 13 kapitol, 71 odkazů na zdroje a protokol.
+- **[Stáhnout monografii — Aritmetická geneze v0.1: úplný konstrukční vývoj](docs/Aritmeticka-geneze-v0.1.pdf)** · 42 stran, 40 navazujících matematických odvození, výpočty a diagramy. [Krátký deklarační průvodce](docs/guide/Aritmeticka-geneze-register-v0.1.pdf).
 - **[Kompletní ověřený zdrojový kód Lean](https://github.com/ligocky82-wq/aritmeticka-geneze/tree/2e92b8770ee3fa58a25d692ecf8e34eec037fbe8)** · 7 matematických modulů.
 - **[Společný vstup AritmetickaGeneze.lean](AritmetickaGeneze.lean)** · [deklarační index](Declarations.tsv) · [původ zdrojů](PROVENANCE.md).
 - **[Protokol ověření Lean](https://github.com/ligocky82-wq/aritmeticka-geneze/actions/runs/51960859392)** · 2 573 vět v auditovaném jádře, 259 přísně auditovaných nativních kořenů. [Samostatná referenční validace](docs/Validation.md).

@@ -1,0 +1,457 @@
+# I. Od jednotky k vratné aritmetice
+## 1. Prázdné slovo, jednotkový znak a sčítání
+Aritmetická geneze sleduje vznik označených registrů. Nejprve stanovíme nejmenší možnou dvojici dat: prázdné slovo ∅ a jednoprvkové slovo •. Počet značek v nich je 0 a 1. Slova se skládají spojením; počet výsledného slova je součtem počtů obou vstupních slov. Zapisujeme |U| a |V| jako jejich délky.
+= |∅|=0,  |•|=1,  |UV|=|U|+|V|.
+Touto operací můžeme vyrobit libovolný konečný počet: připojíme-li jednotku n-krát, je délka n. Součet ale nezachycuje strukturu vzniklého dvojčlenu. Jestliže první registr obsahuje jednu značku a druhý dvě, součet je tři. Při obrácení registrů je součet opět tři, avšak pořadí a role složek se změnily.
+| Dvojice | Celkový počet | Rozdíl první − druhá |
+| (1,2) | 3 | −1 |
+| (2,1) | 3 | +1 |
+Přesnější výrok: každé aditivní zobrazení f:ℤ²→ℤ má tvar f(p,q)=ap+bq, kde a=f(1,0), b=f(0,1). Pokud je dvojice a,b nenulová, pak vektor (b,−a) je nenulový a f(b,−a)=ab−ab=0=f(0,0). Pokud jsou obě hodnoty nulové, f je konstantní. Aditivní jednosložkový odečet je tedy nevratný na celé ℤ². Z tohoto důvodu vedeme p a q odděleně. Nulu chápeme jako počet prázdného registru; první celek je (1,0).
+Dva přirozené počty lze získat soustavným připojováním jedné jednotky. Zde se však otázka mění: jak mohou dva registry vytvářet nové stavy současně, zachovávat vztah a umožnit návrat? Samotné označení dvojice ještě neurčuje zákon růstu. Zavedeme proto kandidáta založeného na přičítání a požadavek celočíselné vratnosti. Tím bude přesně vymezeno, v jaké třídě operátorů je výsledek jednoznačný.
+@ Root|G_count,G_add,additive_read_coordinates,additive_read_not_injective
+## 2. Proč právě koeficient dvě
+Uvažujme rodinu A_c(p,q)=(p+cq,p+q), pro celé c. Druhá složka je úhrn obou současných registrů. V první složce se k p připojuje c kopií přítomného přírůstku q. Každý člen této rodiny převádí (1,0) na (1,1). Pro další vývoj požadujeme, aby obě souřadnice mohly být přesně rekonstruovány pro libovolný celočíselný výstup.
+= a=p+cq,  b=p+q  ⇒  a−b=(c−1)q.
+Pokud je A_c surjektivní, existuje vstup pro výstup (1,0). Pak (c−1)q=1, tedy c−1 je celočíselná jednotka +1 nebo −1. Dostáváme právě c=2 nebo c=0. Obě možnosti mají determinant ±1 a inverzi v celých číslech. Pro c=0 zůstává první složka vždy p: první registr se neobnovuje. Požadavek, že existuje stav, v němž se první složka změní, vylučuje c=0.
+= T(p,q)=(p+2q,p+q),   T⁻¹(a,b)=(2b−a,a−b).
+Ověření inverze: 2(p+q)−(p+2q)=p a (p+2q)−(p+q)=q. V opačném směru (2b−a)+2(a−b)=a a (2b−a)+(a−b)=b. Jednotkový determinant je 1−2=−1.
+Nyní vrátíme operátor k výchozím slovům. Složme U a V takto: první výstup obsahuje V, V, U; druhý V, U. Jejich délky jsou p+2q a p+q. Tím se slovní konstrukce a celočíselná transformace stanou přesně shodnými. Slovní pravidlo zachovává uspořádání bloků, zatímco dvojice délek je jeho aritmetickým odečtem.
+| stav | první registr U | druhý registr V | (p,q) |
+| 0 | • | ∅ | (1,0) |
+| 1 | • | • | (1,1) |
+| 2 | ••• | •• | (3,2) |
+| 3 | ••••••• | ••••• | (7,5) |
+U jednotkového slova jsou všechny jednotlivé značky stejné, avšak rozhraní mezi U a V odlišuje dva bloky. Uložení pouze délky společného slova by toto rozhraní odstranilo. Proto další kapitoly pracují s dvojicí.
+@ Root|G_reversible_classification,G_generator_unique,word_to_step
+## 3. Zrod posloupnosti a dva žebříky
+Označme počáteční stav v₀=(1,0) a každý další stav vₙ₊₁=T vₙ. První tik pouze aktivuje druhou složku. Druhý tik už používá nově vzniklé hodnoty jako vstup. Postupný růst z jediného semene je vidět v prvních devíti stavech.
+| n | pₙ | qₙ | krok k následujícímu p |
+| 0 | 1 | 0 | 1+2·0=1 |
+| 1 | 1 | 1 | 1+2·1=3 |
+| 2 | 3 | 2 | 3+2·2=7 |
+| 3 | 7 | 5 | 7+2·5=17 |
+| 4 | 17 | 12 | 17+2·12=41 |
+| 5 | 41 | 29 | 41+2·29=99 |
+| 6 | 99 | 70 | 99+2·70=239 |
+| 7 | 239 | 169 | 239+2·169=577 |
+| 8 | 577 | 408 | 577+2·408=1393 |
+Každé nové q vzniká prostým součtem p+q; žádný nový parametr se nepřidává. Z pₙ₊₁=pₙ+2qₙ a qₙ₊₁=pₙ+qₙ odvodíme druhý krok dosazením:
+= pₙ₊₂=(pₙ+2qₙ)+2(pₙ+qₙ)=3pₙ+4qₙ,
+= qₙ₊₂=(pₙ+2qₙ)+(pₙ+qₙ)=2pₙ+3qₙ.
+T²=P=((3,4),(2,3)). P má determinant 1, stopu 6 a P²=6P−I. Proto při přechodu po dvou ticích mají obě souřadnice samostatný skalární žebřík: pₙ₊₄=6pₙ₊₂−pₙ a obdobně q. Například 6·3−1=17, 6·17−3=99. U této posloupnosti s krokem 2 je první p: 1,3,17,99,577, takže 6·17−3=99 a 6·99−17=577. Pro druhou souřadnici: 0,2,12,70,408. Liché stavy mají stejné pravidlo s jinými počátečními členy.
+Čtyřtiková matice P²=((17,24),(12,17)) má stopu 34 a determinant 1. Získáme čtyři podposloupnosti v₄ⱼ₊ᵣ. Pro libovolné r=0,1,2,3 je nový vektor 34násobkem předchozího minus ten před ním. Není zapotřebí odhadovat další člen: všechny fáze jsou odvozenými větvemi původního v₀.
+@ GenesisII|p_step,q_step,p_two,q_two,p_ladder,q_ladder,four_state_ladder
+## 4. Fáze se objeví jako determinant
+Dva sousední sloupce položme do matice. Vezmeme součin první horní a druhé dolní hodnoty, odečteme opačný diagonální součin. Dosadíme zákon tiku:
+= det(v,Tv)=p(p+q)−q(p+2q)=p²−2q².
+Kvadratická forma Q(p,q)=p²−2q² nevstupuje do předchozího kroku jako předem zadaná konstanta; objeví se jako determinant sousedních stavů. Po dosazení souřadnic následujícího stavu vyjde
+= Q(Tv)=(p+2q)²−2(p+q)²
+= =p²+4pq+4q²−2p²−4pq−2q²=−p²+2q²=−Q(v).
+Protože Q(1,0)=1, po n ticích platí Q(vₙ)=(−1)ⁿ. Každá dvojice sousedních sloupců má determinant +1 nebo −1.
+| n | determinant sousedního stavu | norma |
+| 0 | 1·1−0·1=1 | +1 |
+| 1 | 1·2−1·3=−1 | −1 |
+| 2 | 3·5−2·7=1 | +1 |
+| 3 | 7·12−5·17=−1 | −1 |
+Tak vznikají dvě polarity A a B. Při výpočtu souřadnic modulo 4 se k polaritě připojí ještě rozlišení v rámci její dvojice. Z P²=((17,24),(12,17))≡I modulo 4 vidíme, že po každých čtyřech ticích se vrátí obě souřadnice.
+| fáze j mod 4 | norma | p mod 4 | q mod 4 |
+| A₀ (0) | +1 | 1 | 0 |
+| B₁ (1) | −1 | 1 | 1 |
+| A₂ (2) | +1 | 3 | 2 |
+| B₃ (3) | −1 | 3 | 1 |
+Označení A₀/A₂ a B₁/B₃ zde vyjadřuje zbytek tiku modulo 4. Stejná dvojnost se později ukáže v adresách. Tato tabulka je přímým důsledkem konkrétního tiku, nikoli doplňkovým dělením grafu.
+@ Root|phase_explicit,phase_transport,antiform_unique
+@ GenesisII|determinant_adjacent,phase_polarity_table
+## 5. Předěl a nesouměřitelnost: přesnost je vlastností dvojice
+Když má čtverec stranu q, porovnáváme dvojnásobek jeho plochy s druhým čtvercem strany p. Dvojice (3,2) dává 9−8=+1; (7,5) dává 49−50=−1; (17,12) dává 289−288=+1. Zvětšuje se skutečný obraz, absolutní rozdíl ploch zůstává jednotkový.
+= pₙ²=2qₙ²+(−1)ⁿ.
+Pokud bychom chtěli Q(p,q)=0 pro nenulové celočíselné souřadnice, muselo by p²=2q², tedy p sudé. Položme p=2r. Pak q²=2r², takže q je také sudé. Dvojice (r,q/2) opět splňuje stejnou rovnici. Každá nenulová dvojice by tak měla menší nenulovou dvojici; sestup v přirozených velikostech nemůže pokračovat donekonečna. Jediným celočíselným bodem přesného předělu je (0,0).
+Pro kladná q máme přesný racionální odečet rₙ=pₙ/qₙ. Jeho kvadratický rozdíl vůči 2 je
+= rₙ²−2=(−1)ⁿ/qₙ².
+Rozdíl sousedních poměrů má ještě přesnější vztah. Odečtením dvou zlomků dostáváme determinant dělený součinem jmenovatelů:
+= rₙ−rₙ₊₁ = det(vₙ,vₙ₊₁)/(qₙqₙ₊₁) = (−1)ⁿ/(qₙqₙ₊₁).
+Příklad 3/2−7/5=1/10; 7/5−17/12=−1/60. Odstup se při růstu jmenovatelů zmenšuje, ale znaménko zůstává přesně určeno. Z geometrické diagonály získáváme neustále jemnější racionální informaci a její znaménko bez zaokrouhlování. Lean stanovuje i konečnou přesnost jako funkci zvoleného horizontu; příslušná posloupnost pro každé nenulové n obsahuje svůj přesný zbytek.
+@ GenesisII|separator_only_origin,signed_adjacent_gap,gap_decreases,ratio_squared_defect
+## 6. Dvojtik, návrat normy a zachování změny
+Při dvojtiku je v' = Pv, tedy v'−v = h. Rozviňme kvadratický zápis:
+= Q(v+h)=Q(v)+L(v,h)+Q(h),
+= L(v,h)=2p·h₁−4q·h₂.
+Protože P normu zachovává, je L(v,h)+Q(h)=0. Je to výrok o kompenzaci, nikoli o nulovosti h. Při v=(3,2) a Pv=(17,12) vyjde h=(14,10); Q(h)=196−200=−4 a L(v,h)=84−80=4. Výsledný rozdíl je nula, oba příspěvky samostatně nenulové.
+= 1 + (4−4) = 1.
+Podle formální signatury pell_signature tedy dostáváme 1,0,1: původní norma, celková změna normy a obnovená norma. Vektor se přitom změnil ze (3,2) na (17,12).
+Nyní využijeme jednotkový determinant k souřadnicové rekonstrukci. Je-li a=(1,1), b=(3,2), pak det(a,b)=−1. Pro z=(8,5) dostáváme koeficienty λ=−det(z,b)=−(16−15)=−1 a ν=−det(a,z)=−(5−8)=3. A skutečně −a+3b=(8,5). Přesná rekonstrukce platí pro každý celočíselný z. Znaménko determinanty se mění s orientací, hodnota absolutní jednotky zaručuje celočíselnou bázi.
+Maticově při libovolných dvou celočíselných bázích M,N je změna souřadnic N⁻¹M. Vztah mezi jejich Gramovými maticemi je dán dosazením do kvadratické formy: MᵀJM, kde J=diag(1,−2). Toto je mechanismus, který umožní pozdější přechod od rovinné dvojice k vyšším rozměrům.
+@ Filters|pell_signature
+@ History|GC_reconstruct,GC_gram_transport
+## 7. Násobení dvojic, změna báze a skrytá složka
+Součet indexů n+m odpovídá složení operátorů. Zavedeme násobení dvojic (p,q)⋆(r,s)=(pr+2qs,qr+ps). Vznikne násobením matic ((p,2q),(q,p)) a ((r,2s),(s,r)). Jednotkou je (1,0), asociativita plyne z maticového součinu; každá dvojice z orbity má celočíselnou inverzi, protože norma je ±1.
+= (3,2)⋆(3,2)=(9+8,6+6)=(17,12).
+Pro přepis (p,q) na (x,y)=(p+q,q) dostaneme jinou formu téhož tiku: x'=2x+y, y'=x. Inverzní převod je p=x−y, q=y. Odpovídající kvadratická forma Q_H(x,y)=x²−2xy−y². Dosadíme-li x=p+q, y=q, vyjde p²−2q². Aritmetika se tedy při změně správné báze zachová s přesným izomorfismem.
+Přenos může ztratit informaci, pokud opustíme dvojici a sledujeme jen první souřadnici. U dvojtiku p'=3p+4q je příspěvek 4q. Při počátečním v₀=(1,0) by samostatná skalární rekurence p'=3p dala 3ⁿ. Skutečné p po n dvojticích je xₙ. Zavedeme dₙ=xₙ−3ⁿ.
+= dₙ₊₁=3dₙ+4yₙ.
+Pro n=1 máme x₁=3 a d₁=0, y₁=2. Pro n=2 vyjde d₂=8, x₂=9+8=17. Pro n=3: d₃=3·8+4·12=72; x₃=27+72=99. Druhá souřadnice přenáší příspěvek, který skalární projekce samostatně neobsahuje. Toto je konkrétní model přenosového defektu, jenž přímo motivuje sledování celého návratového operátoru.
+@ GenesisII|pair_add,pell_intertwining,norm_intertwining
+@ History|Meta_history_Pell_drift
+# II. Z Pellovy formy k modulárním patrům
+## 8. Úplný návrat matice: vznik samostatného modulu
+Zaveďme označení xₙ=p₂ₙ, yₙ=q₂ₙ pro dvojtikovou orbitu. Z násobení dvojic máme
+= Pⁿ=((xₙ,2yₙ),(yₙ,xₙ)),   xₙ²−2yₙ²=1.
+Nyní hledáme maximální kladný modul, při němž se celý operátor Pⁿ vrátí na identitu. To nastane právě tehdy, když modul dělí všechny čtyři složky matice Pⁿ−I. Stačí sledovat xₙ−1 a yₙ, protože druhé mimodiagonální číslo je 2yₙ.
+= N(n)=gcd(xₙ−1,yₙ).
+| n | xₙ | yₙ | N(n) |
+| 1 | 3 | 2 | 2 |
+| 2 | 17 | 12 | 4 |
+| 3 | 99 | 70 | 14 |
+| 4 | 577 | 408 | 24 |
+| 5 | 3363 | 2378 | 82 |
+| 6 | 19601 | 13860 | 140 |
+| 7 | 114243 | 80782 | 478 |
+| 8 | 665857 | 470832 | 816 |
+Příklad: P⁴ má první diagonální prvek 577 a mimodiagonální 816 a 408. Po odečtení identity máme 576 a 408, jejich gcd=24. Všechny položky P⁴−I jsou násobky 24. Tak vzniká modul vázaný na návrat Pellovy dvojice místo volby předem daného modulu.
+Úplný návrat má kompoziční pravidlo. Položme Rₙ=Pⁿ−I. Pak Pⁿ⁺ᵐ=(I+Rₙ)(I+Rₘ), takže
+= Rₙ₊ₘ=Rₙ+Rₘ+RₙRₘ.
+Součinový člen uchovává vzájemnou vazbu obou návratů. Právě zde je důležité, že nositelem není pouhá skalární odchylka.
+@ History|MPH_power,MPH_divisibility,MPH_history_product
+@ Filters|rootN
+## 9. Dvě větve návratu a jejich přesný řád
+Pro sudý index n=2m použijeme P²ᵐ=(Pᵐ)². Z jednotkové normy vyjde x₂ₘ−1=4yₘ² a y₂ₘ=2xₘyₘ. Společný dělitel obou je 2yₘ, protože gcd(2yₘ,xₘ)=1; libovolný společný dělitel by dělil xₘ²−2yₘ²=1.
+= N(2m)=2yₘ.
+Pro lichý index n=2m+1 vyjdeme z dvojice jednoho tiku nad (xₘ,yₘ): a=xₘ+2yₘ, b=xₘ+yₘ, a²−2b²=−1. Umocněním dvojice dostaneme x₂ₘ₊₁−1=2a² a y₂ₘ₊₁=2ab. Protože gcd(a,b)=1, platí N(2m+1)=2a.
+= N(2m+1)=2(xₘ+2yₘ).
+Příklady: N(4)=2·y₂=24, N(5)=2(17+24)=82, N(8)=2·y₄=816. Dvě větve vznikají ze stejného postupu; odlišuje je parita návratu. Jejich standardizované směry jsou (2yₘ,xₘ) a (xₘ+2yₘ,xₘ+yₘ); první má normu −2, druhý −1. Vznikají dvě příbuzné kvadratické formy návratového registru.
+Dále pro n>0 dokazujeme, že řád P modulo N(n) je přesně n. Pⁿ≡I plyne z definice. Řád d proto dělí n. Kdyby byl 0<d<n, měl by d≤n/2. Posloupnost y roste, tedy 0<y_d≤y_floor(n/2)<N(n) díky předchozím formulím pro N. Ale kdyby Pᵈ bylo I modulo N(n), muselo by N(n) dělit y_d. Kladné y_d menší než N(n) nemůže být jeho kladným násobkem. Proto d=n.
+Tento argument vytváří přesnou korespondenci mezi celým indexem návratu a konkrétním celočíselným modulem. Grafický návrat v modulu je tudíž čitelný jako aritmetická adresa; neprobíhá pouze podle vizuálního přiblížení.
+@ History|MPH_N_even,MPH_N_odd,MPH_no_short_divisor,MPH_exact_order,GC_odd_normalization
+## 10. Dělitelnost, gcd a nativní bit
+Máme-li a|b, můžeme psát b=ar a Pᵇ=(Pᵃ)ʳ. Návrat Pᵃ≡I modulo N(a) se proto zachová při b. Naopak, když N(a)|N(b), vrací se Pᵇ modulo N(a), jehož přesný řád je a. Pak a dělí b.
+= N(a)|N(b)  ⇔  a|b,  a>0.
+Vezměme d=gcd(N(a),N(b)). Oba operátory Pᵃ a Pᵇ jsou identitou modulo d. Proto je identitou rovněž P^gcd(a,b), což plyne z Bézoutovy kombinace exponentů a inverzibility P. Odtud d|N(gcd(a,b)). V opačném směru G=gcd(a,b) dělí a i b, takže N(G) dělí obě hodnoty N(a),N(b). Obě dělitelnosti dávají rovnost.
+= gcd(N(a),N(b))=N(gcd(a,b)).
+Protože N(1)=2 a kladné indexy jsou díky přesnému řádu navzájem jednoznačně rozlišeny, platí
+= gcd(N(a),N(b))=2  ⇔  gcd(a,b)=1.
+Definujeme I_M(a)=1, jestliže gcd(N(a),N(M))=2, jinak 0. Tím je nativní obsazení adresy vyjádřeno pomocí návratů Pellova operátoru. Příklad: N(2)=4, N(3)=14; gcd=2, proto je dvojice indexů nesoudělná. N(2)=4 a N(4)=24 mají gcd=4, tudíž bit=0. N(3)=14 a N(6)=140 mají gcd=14, bit=0. Návratový registr tedy přesně rozpoznává společnou dělitelnost indexů.
+Význam tohoto kroku: modulární rastr nevzniká bez vazby na předchozí kapitolu. Klasifikace otevřených adres je přímým důsledkem vztahů mezi návraty stejného Pellova operátoru. Běžná gcd indexů je s tímto odečtem formálně ekvivalentní a může sloužit k efektivnímu výpočtu.
+@ History|GC_N_dvd,GC_N_gcd
+@ Filters|X_full_order,X3_dvd,X3_gcd,X3_coprime,rootBit
+## 11. Zrod generátoru bez předem zadaného seznamu prvočísel
+Zvolíme první modul M₀=1. Nejmenší otevřená adresa a≥2 je nový generátor s. Existence je zřejmá z toho, že M+1 je nesoudělné s M. Je-li s složené, existuje d s 1<d<s a d|s. Z nesoudělnosti s s M plyne nesoudělnost d s M. d by proto byla menší otevřená adresa, což odporuje volbě s. Tedy s je prvočíslo.
+Máme výchozí registr a pravidlo, které vybírá nový generátor z registru samotného. Po výběru s vytvoříme nový modul M'=Ms. Z M=1 dostaneme s=2; z M=2 je s=3; z M=6 je s=5; z M=30 je s=7. Generátor s zůstává v seznamu již objevených prvočísel, přestože jeho násobky budou v novém rastru uzavřené.
+| patro | modul M | nový s | příští modul Ms | otevřené třídy |
+| 0 | 1 | 2 | 2 | 1 |
+| 1 | 2 | 3 | 6 | 1 |
+| 2 | 6 | 5 | 30 | 2 |
+| 3 | 30 | 7 | 210 | 8 |
+| 4 | 210 | 11 | 2310 | 48 |
+| 5 | 2310 | 13 | 30030 | 480 |
+Žádný další s nemůže být již dříve zaznamenaným prvočíslem, protože všechny dřívější generátory dělí M. Každé dosud nezařazené prvočíslo zůstává otevřené, dokud není nejmenším přeživším kandidátem. Tak vzniká rostoucí seznam generátorů a jeho souběžný periodický rastr.
+V hodnotách M a N(M) se používají dva odlišné typy modulu. M je index rastru (součin prvočísel), N(M) je Pellův návrat tohoto indexu. Formální ekvivalence z předchozí kapitoly spojuje dědičnou prvočíselnou kostru právě s návratovým modulem; proto pro samotný nativní výpočet lze použít malé gcd(M,a), aniž bychom museli fyzicky vypisovat obrovská čísla N(M).
+@ Words|nextAddress,X9_next_minimal,X9_next_prime,zoomLevel,zoomPrime,X9_zoom_mul
+## 12. Jak přesně vzniká další patro: kopie, které přežijí
+Představme si jednu periodu M a otevřený zbytek r. Při tvorbě modulu Ms vznikne v nové periodě s kopií této adresy:
+= r, r+M, r+2M, …, r+(s−1)M.
+Protože s a M jsou nesoudělné, existuje M⁻¹ modulo s. Jediná vyřazená kopie splňuje r+mM≡0 (mod s), tedy m≡−rM⁻¹ (mod s). Každá kopie má přesně určeného předka a index. Když se vytvoří nová perioda, s−1 kopií zůstane otevřených a jedna odejde.
+~ fiber
+Pro M=30, s=7, r=19 platí M mod7=2, inverze 2 je 4. m≡−19·4≡1 (mod7). Tedy z kopie 19+30m odpadá m=1, hodnota 49. Další kopie 19,79,109,139,169,199 přežijí toto konkrétní patro. Například 169=13² je otevřená vůči 2,3,5,7; její skutečná klasifikace nastane po dosažení příslušného generátoru.
+Pro třídový bit je přesná identita
+= I_Ms(a)=I_M(a)−[s|a] I_M(a/s).
+Pokud s|a, je a=s·u. Protože s je nesoudělné s M, I_M(a)=I_M(u); jejich odečtení vynuluje adresu a předává původ vyřazené kopie u. Pokud s nedělí a, bit zůstává beze změny. To je formální důkaz směrového přenosu a původu ztracené větve.
+Počet otevřených tříd L_M za jednu periodu se podle stejné logiky násobí s−1. Například L_30=8, L_210=6·8=48. Tím se kapacitní rovnice odvozuje přímo z kopírování, ne z asymptotického odhadu.
+@ Words|X7_pell_split,X7_count_zoom,X7_determinant_zoom
+## 13. Kde končí přesnost patra a jak vzniká úplný výsledek pro N
+Nechť s je nejmenší dosud nepoužitý prvočíselný generátor. Každé složené číslo a<s² má nejmenší prvočíselný faktor ℓ< s: jinak by a≥s². Všechny prvočíselné faktory menší než s jsou zahrnuty v M. Složená čísla pod s² tedy neprojdou registrem. Prvočísla nejméně s nemají společného dělitele s M, a zůstávají otevřená. Prvočísla menší než s jsou již zaznamenána jako generátory.
+= predikce(j,a)=[a je prvočíslo] pro a<s_j².
+V bodě s² je první přesné selhání konkrétního patra. s² má všechny faktory rovny novému s a dosud se nesetkalo s jeho filtrem; bit zůstane otevřený. V našem příkladu s=7, M=30, do 48 je výstup úplný. Ve 49 máme otevřenou složenou adresu 7². Po vytvoření M=210 se mez posune k 121=11².
+Pro libovolný zvolený konečný horizont X je dostačující h=⌊√X⌋. Lean definuje rootPrimeBit(a) pomocí nativního bitu s modulem (a−1)! pro a>1. Pokud a≤h, vezme tento bit. Pro h<a≤X se použije h! jako nosič všech potenciálních malých faktorů. Výsledek součtu přes a=1,…,X je přesný počet prvočísel. Přesnost nezávisí na zvoleném konečném X, protože důkaz platí obecně.
+= π(X)=Σₐ₌₁ˣ rootHorizonBit(⌊√X⌋,a).
+Pracovní příklad X=49: h=7. U a≤7 se zaznamenají 2,3,5,7 a u větších a se odfiltrují násobky dělitelů 2,3,5,7. Konečný seznam je 2,3,5,7,11,13,17,19,23,29,31,37,41,43,47; celkem 15. Nejde o předpokládanou polohu, ale o konkrétní odvozenou klasifikaci.
+@ Filters|rootPrimeBit,rootHorizonBit,X12_root_exact,X12_root_count,native_count_exact,horizon_exact,first_failure
+## 14. Reziduum: z odchylky se stává úplná informace
+Zaveďme C_M(X)=Σ I_M(a) pro a od 1 do X a L_M=C_M(M). Referenční lineární bilance je L_M·X/M. Rozdíl uložíme celočíselně před dělením:
+= R_M(X)=M·C_M(X)−L_M·X.
+Po přičtení jedné periody M vzroste C o L. Proto R_M(X+M)=M(C+L)−L(X+M)=R_M(X). Výsledek je přesně periodický. První rozdíl:
+= R_M(X+1)−R_M(X)=M I_M(X+1)−L_M.
+Z toho vyjádříme původní bit I_M(X+1)=(ΔR+L_M)/M. Znalost všech kroků rezidua stačí k obnovení celé masky. Není nutné předpokládat náhodnost přírůstků. Reziduum je celočíselný registr.
+Příklad M=30, L=8. Pro X=6 máme C=1, R=30−48=−18. Pro X=7 máme C=2, R=60−56=4. Rozdíl 22 a po přičtení kapacity 8 dostáváme 30; dělením modulem vznikne bit 1. Naopak pro 8 se C již nezmění, R klesne o 8, tedy (−8+8)/30=0.
+~ residue
+Při obnově M'=Ms je C_Ms(X)=C_M(X)−C_M(⌊X/s⌋). Odvození: každá vyřazená adresa je s·u≤X; u je původní otevřená adresa. Dosadíme do R_Ms se L_Ms=(s−1)L_M, a rozložíme X=s⌊X/s⌋+r.
+= R_Ms(X)=s[R_M(X)−R_M(⌊X/s⌋)]+L_M (X mod s).
+Při X=49, M=30, s=7 je R_30(49)=28; R_30(7)=4, zbytek X mod7=0. R_210(49)=7(28−4)=168. Vztah celého a vyřazeného rezidua: 196=168+28. Každý člen má přesný původ v transportu mezi vrstvami. Nula v určitém odečtu proto může znamenat přesnou kompenzaci a spolu s ostatními údaji zachovávat historii.
+@ Words|X10_residual_period,X10_residual_inverse
+@ Filters|residue_zoom
+## 15. Inverzní rekonstrukce a formální slovo
+Nechť a_n je celé číslo v původním rastru a D_s je zdvih, který na adrese n čte a_{n/s} právě tehdy, když s|n, jinak 0. Přenos do nového registru lze zapsat b=(I−D_s)a.
+= b_n=a_n−[s|n]a_{n/s}.
+Z rovnosti plyne a=b+D_s a. Druhým dosazením a=b+D_s b+D_s² a. Po t dosazeních zbývá D_sᵗ a. Pro každou kladnou adresu n a s>1 se tento poslední člen po konečně mnoha krocích vynuluje, protože sᵗ přeroste n. Proto lze a_n obnovit přesnou konečnou sumou b_n+b_{n/s}+b_{n/s²}+… přes dělitelné adresy.
+Příklad M=30, s=7, n=49. Nový bit b49=0, b7=0, b1=1. Součet dává a49=1 (otevřená původní adresa). Pro n=77: b77=0, b11=1; obnova a77=1. Pro n=19: s nedělí 19, takže a19=b19=1.
+Stejnou konstrukci formulujeme pro formální mocninná slova: A(z)=Σ a_n zⁿ značí souřadnicový zápis bez požadavku na analytickou konvergenci. D_s A(z)=A(zˢ) a nový rastr B(z)=A(z)−A(zˢ). Rekonstrukce jednotlivého koeficientu se řídí předchozím konečným postupem, takže opět obnoví celé slovo. Toto napojení dává stejnému objektu celočíselný, registrální a formálně-polynomiální popis.
+Změníme-li předchozí obyčejný zdvih na podepsaný b=(I−2D_s)a, máme dva komplementární registry, a stejně přesnou inverzi s koeficienty 2ᵗ. To bude předmětem následující části. Vznik a ztráta informace jsou tak součástí jednoho výpočtu.
+@ Words|X13_inverse,X14_formal_split,X14_explicit_inverse,X14_raster_inverse
+@ Filters|inverse_prefix_finite
+# III. Geneze II: rozvoj spektra, tříd a dědičnosti
+## 16. Komplementární registr a význam znaménka
+Pro celé a a index n zaveďme cut_s(n,a)=a, pokud s|n, jinak 0. Komplement kept=a−cut. Dvojice má vlastnosti kept+cut=a a kept·cut=0. Podepsaný odečet signed=kept−cut=a−2cut. Oba původní členy se obnoví prostými rovnicemi
+= kept=(a+signed)/2,  cut=(a−signed)/2.
+Pokud je a bit 0 nebo 1, pak signed je 0 nebo ±1 a signed²=a. Čtverec obnoví informaci o obsazení, znaménko rozlišuje ponechanou a vyřazenou větev. Na indexu 49 pro M=30 a nový s=7 je a=1, cut=1, kept=0, signed=−1; na indexu 19 je a=1, cut=0, kept=1, signed=+1.
+Zobecníme dělitelnost na řetězec sʲ. Označme c_j=cut_{sʲ}(n,a), vrstvu ℓ_j=c_j−c_{j+1}. Suma po j=0,…,J−1 teleskopuje:
+= Σ ℓ_j + c_J = a,
+= signed_{s^{j+1}}−signed_{s^j}=2ℓ_j.
+Pro n=49=7² je c_0=c_1=c_2=1, c_3=0 a ℓ_2=1, ostatní do té doby 0. Tím se zaznamená přesná úroveň, v níž se dělitelnost ukončí. Pokud vytvoříme podepsaný registr d_n=a_n−2D_s a_n, pak jeho součet za prefix X je C_M(X)−2C_M(⌊X/s⌋). Na celé periodě Ms to dává (s−2)L_M. Pro s=2 je tento součet nula, a přesto registr může obsahovat kladné i záporné obsazené adresy.
+Pro inverzi a_n=d_n+2a_{n/s} použijeme konečný rozklad jako v předchozí kapitole. Příklad n=49: d49=1−2·1=−1, d7=−1, d1=1; obnovení −1+2(−1)+4·1=1. Přesný přenos nese historii, nikoli pouze poslední sumu.
+@ GenesisII|complement_sum,complement_product,complement_reconstruct,signed_square,chain_history,signed_capacity,signed_residue_transport,finite_inverse
+## 17. Dvě třídy nul odvozené z binomického rozkladu
+Předchozí dvojnost se v Genezi II vyjadřuje polynomiální dvojicí. Definujeme w=2z². Pro každé kladné k jsou zavedeny dva polynomiální registry
+= A_k(z)=1−wᵏ,  B_k(z)=1+wᵏ.
+Zde není z časová proměnná tiku; jde o algebraický argument binomického spektra. Roznásobením vyjde A+B=2 a A·B=1−w²ᵏ. Nula prvního je právě wᵏ=+1 a nula druhého právě wᵏ=−1. V tělese charakteristiky 0 nemohou oba polynomy současně nabýt nuly, neboť jejich součet je 2.
+= wᵏ=+1 ⇒ wᵏᵐ=1;  wᵏ=−1 ⇒ wᵏᵐ=(−1)ᵐ.
+To je klíč k dědění: nulové adresy třídy A u každého násobného patra zůstávají v A. Nulové adresy B se při lichém násobení zachovají v B a při sudém násobení přejdou do A. Změnu třídy určuje výhradně parita násobku m.
+V algebraickém uzávěru charakteristiky nula je wᵏ rovno ±1 na celkovém počtu 4k různých nul rovnice (2z²)²ᵏ=1. Důvod: rovnice má stupeň 4k; při algebraickém rozvoji v okolí libovolného nenulového kořene r je lineární člen v proměnné h roven 4k·2^{2k}·r^{4k−1}·h, jeho koeficient je nenulový. Každý kořen je proto jednoduchý. Při formální adresaci zapisujeme j=0,…,4k−1 a hodnotu třídy určí j mod2. Základní čtyři fáze se rozlišují j mod4. Tato adresace se dá používat bez vyčíslování komplexních kořenů.
+Z geometrického hlediska mohou být adresy zakresleny jako značky na kruhovém registru. Pořadí j určuje jejich polohu; v matematice postačuje celočíselný index a rovnost přes křížový součin. Proto každý obrázek adresy lze přímo přeložit do aritmetického zápisu.
+@ GenesisII|classA,classB,class_sum,class_product,classA_zero,classB_zero,spectrum_disjoint,A_inherited,B_inherited_even,B_inherited_odd
+## 18. Čtyři fáze jako bezeztrátový odečet
+Zvolíme čtyři kanály v=(a,b,c,d). Sdělíme jim čtyři celočíselné odečty
+= s=a+b+c+d,  t=a−b+c−d,  u=a−c,  w=b−d.
+Znalost pouze s ztrácí všechny rozdíly. S využitím t,u,w se čtyři vstupní hodnoty obnoví:
+= 4a=s+t+2u;  4b=s−t+2w;
+= 4c=s+t−2u;  4d=s−t−2w.
+Pro (a,b,c,d)=(4,1,2,3) dostáváme (s,t,u,w)=(10,2,2,−2). Inverze: 4a=16, 4b=4, 4c=8, 4d=12. Čtveřice je přesně obnovena. Kód Lean pro readFour a decodeFour dokazuje, že složení je čtyřnásobek identity pro každou celočíselnou čtveřici.
+Při cyklickém posunu vstupních pozic se odečty změní podle (s,t,u,w)↦(s,−t,w,−u). Druhý posun dá (s,t,−u,−w), třetí (s,−t,−w,u), čtvrtý původní stav. Máme tedy pevný čtyřfázový operátor vyjádřený jen střídáním znamének a přehazováním souřadnic.
+Analogicky lze rotaci dvojic vyjádřit racionálně pomocí R(u,v)=( (u,−v),(v,u) ). Pro libovolné dvě souřadnice (a,b) je druhá mocnina délky po přenosu (ua−vb)²+(va+ub)²=(u²+v²)(a²+b²). Čtyři složky mají dvě takové dvojice. Při u²+v²=1 se čtvercová bilance zachovává. Hodnoty u=(p²−q²)/(p²+q²), v=2pq/(p²+q²) tuto podmínku splňují přesně, protože (p²−q²)²+(2pq)²=(p²+q²)². Tak lze tvořit racionální geometrický odečet z aktuální dvojice.
+@ GenesisII|read_shift,read_inverse_four,phase_shift_square,rotation_energy
+## 19. Zvolení patra k a přesná délka jeho oběhu
+Dříve jsme odvodili návrat N(n) s přesným řádem P rovným n. Pro patro k>0 volíme z této již známé posloupnosti M_k=N(2k). Podle sudé větve N(2k)=2y_k=2q₂ₖ. V tomto modulu má P přesný řád 2k, protože P=T².
+Pokud je řád T modulo M_k roven d, platí T^{4k}=P^{2k}=I, takže d|4k. Z (Tᵈ)²=I plyne Pᵈ=I a tudíž 2k|d. Možnosti jsou d=2k nebo 4k. Pokud d=2k, pak Pᵏ=T^{2k}=I, což odporuje přesnému řádu 2k matice P. Tedy d=4k.
+= M_k=N(2k)=2q₂ₖ,   ord_{M_k}(T)=4k.
+| k | M_k | počet adres 4k |
+| 1 | 4 | 4 |
+| 2 | 24 | 8 |
+| 3 | 140 | 12 |
+| 4 | 816 | 16 |
+Tak je délka patra přesně svázána s Pellovým návratem a binomickým adresovým registrem. Každá adresa j se identifikuje poměrem j/(4k). V samotné aritmetice pracujeme s křížovým součinem: adresy (k,j),(h,l) jsou stejné, jestliže jh=lk. Nenutíme čtenáře vypočítávat desetinné úhly. Každou adresu starého patra převedeme do násobného patra m zákonem (mk,mj), a poměr zůstane stejný.
+@ GenesisII|modulus_coordinates,even_tick_order,full_tick_order,sameAddress_scale,address_transport
+## 20. Zrod nové adresy, prvočíselný znak a fáze
+Adresu j/(4k) nazveme novou, pokud nemá shodnou adresu v žádném menším patře. Když gcd(k,j)=g>1, zkrátíme (k,j) o g, tedy (h,l)=(k/g,j/g). Protože h<k, adresa existovala dříve. Jestliže gcd(k,j)=1 a jh=lk, musí k|h. Menší kladné h proto není možné. Máme přesnou charakterizaci:
+= adresa j je nová v k ⇔ gcd(k,j)=1.
+~ phase
+Každé j lze jednoznačně rozložit j=a+rk, kde 0≤a<k a r∈{0,1,2,3}. Podmínka gcd(k,j)=1 je rovna gcd(k,a)=1. Každý otevřený zbytek a se vyskytne ve čtyřech sektorech. Počet nových adres je 4L_k, kde L_k je nativní kapacita patra k. Pro číslo k>1 je L_k≤k−1 a rovnost nastává právě pro prvočíslo: všechny nenulové zbytky jsou nesoudělné s prvočíslem, zatímco složené číslo má nenulový vlastní faktor, který není otevřený. k=1 má zvláštní počáteční registr všech čtyř adres.
+= k je prvočíslo ⇔ #nových adres v k = 4(k−1),  k>0.
+Příklad k=5: nové adresy j=1,2,3,4;6,7,8,9;11,12,13,14;16,17,18,19. Celkem 16=4·4. U k=6 jsou otevřené zbytky a=1,5, tedy pouze 8 nových adres místo 20. Nativní bit získaný z Pellových návratů tak zároveň vybírá první výskyt adresa–fáze. To je spojení klasifikace prvočísel s geometrickým děděním.
+@ GenesisII|fresh_iff_coprime,native_bit_iff,native_capacity_prime,birth_is_first_address,birth_card,native_prime_capacity
+## 21. Proč sudost způsobuje nerovnoměrný rozvoj
+Pro liché k je k invertibilní modulo 4. Čtyři kopie a+rk, r=0,1,2,3, proto navštíví všechny čtyři zbytky modulo 4 právě jednou. Každá fáze dostane L_k nových adres. Pro sudé k je každý nový j nutně lichý, protože společný faktor 2 by vyřadil sudé j. Fáze 0 a 2 nedostanou nic. Zrcadlení j↦4k−j převádí fázi 1 do 3 a zachovává nesoudělnost, takže liché fáze mají stejný počet, každá 2L_k.
+| k | A₀ | B₁ | A₂ | B₃ |
+| 1 | 1 | 1 | 1 | 1 |
+| 2 | 0 | 2 | 0 | 2 |
+| 3 | 2 | 2 | 2 | 2 |
+| 4 | 0 | 4 | 0 | 4 |
+| 5 | 4 | 4 | 4 | 4 |
+| 6 | 0 | 4 | 0 | 4 |
+| 7 | 6 | 6 | 6 | 6 |
+| 8 | 0 | 8 | 0 | 8 |
+Všimněme si: v lichém prvočíselném patře jsou nové adresy ve všech čtyřech fázích rozdělené přesně rovnoměrně. Když se však přidají sudá patra, jejich nové adresy rostou pouze ve dvou B větvích. Nechť O(H) je součet kapacit lichých pater do H a E(H) součet kapacit sudých. Součtem právě odvozených rovností vznikne M₀=M₂=O(H), M₁=M₃=O(H)+2E(H).
+= M₁−M₀=M₃−M₂=2E(H).
+Pro H=8 je O=1+2+4+6=13, E=1+2+2+4=9. Dostaneme čtyři součty 13,31,13,31. Rozdíl 18 je přesně 2·9. Každý nový příspěvek je vysvětlen nad daným patrem. To je aritmetická asymetrie čtyřfázového systému.
+@ GenesisII|odd_phase_card,even_phase_zero,even_phase_card,phase_mass_A,phase_mass_B,finite_asymmetry
+## 22. Přenos polarity, rezidua a úplná kompozice
+Při přenosu j do mj se nový zbytek modulo 4 vypočte jako (m mod4)(j mod4) mod4. Polarita je (−1)^j, a tedy norma ve zdvižené adrese je ((−1)^j)^m. Je-li m sudé, B přechází do A; je-li m liché, B se zachová. Adresa může změnit fázi či třídu, avšak její normalizovaná hodnota je stejná.
+Z kapitoly 14 víme, že R_k(n+1)−R_k(n)+L_k=k·I_k(n+1). Z kapitoly 20 jsme získali, že I_k(j)=1 právě pro novou adresu j. Proto
+= R_k(n+1)−R_k(n)+L_k=k ⇔ n+1 je nová adresa v patře k.
+V příkladu k=5: L=4, při n=4 je C(4)=4, R(4)=20−16=4. Po kroku na 5 se C nezmění; R(5)=20−20=0. Výsledek rozdíl+kapacita=0. Po kroku na 6 je C=5, R(6)=25−24=1; rozdíl+kapacita=5 = k. Adresa 5 se zrodila v nižším patře, adresa 6 je nová.
+V tomto okamžiku se jednotlivé vývojové větve spojí. Věta complete_composition stanovuje pro každé patro j a prefix X shodu modulu X a Y, shodu generátoru, adresy a hustoty, shodu počtu, bilanci rezidua a odebrané složky, shodu inverzně rekonstruovaných prefixů, shodu predikce pod s² a zachování jednotkové normy dvojtiku. Věta unified_generation spojuje prvočíselný bit s maximálním zrodem nových adres, přesným počtem 4k, řádem T, děděním adres a polaritou.
+Tím je aritmetický konstrukční cyklus uzavřen: z dvojice jednotkových slov vznikl operátor; jeho návraty dávají modulární dělitelnost, dělitelnost vytváří prvočíselné vrstvy, jejich rezidua lze přesně rekonstruovat a totéž určuje vznik nových adres v čtyřfázové soustavě. Rozvoj je kauzální i nativně přesný pro každý konečný horizont.
+@ GenesisII|polarity_transport,phase_transport,residue_determines_birth,unified_generation,complete_composition
+# IV. Od aritmetického tiku k prostorovým operátorům Knihy II
+## 23. Tři modulární registry a společný čas
+Geometrická větev Knihy II vychází ze stejného p,q, ale zavádí konečné modulární odečty vhodné pro prostorové zobrazení. Pro moduly 20 a 30 je nejmenší společný násobek 60, největší společný dělitel 10. Dvojice shodná modulo60 je současně shodná modulo20 a modulo30. Zápis ve společném modulu zachovává obě vrstvy. Norma ±1 se v těchto registrech odečítá jako 1/19 nebo 1/29; jejich společný odečet modulo10 je 1/9.
+V modulu10 můžeme vypočítat celou periodu původního tiku výhradně z malých čísel. Jednotka (1,0) se vyvine na (1,1),(3,2),(7,5),(7,2),(1,9),(9,0),(9,9),(7,8),(3,5),(3,8),(9,1) a v tiku12 zpět na (1,0). Po šesti ticích se vrátí záporný stav (9,0)=−(1,0).
+| dvojtik n | p₂ₙ mod10 | q₂ₙ mod10 | čtverce kanálů p±2q |
+| 0 | 1 | 0 | (1,1) |
+| 1 | 3 | 2 | (1,9) |
+| 2 | 7 | 2 | (9,1) |
+| 3 | 9 | 0 | (1,1) |
+| 4 | 7 | 8 | (1,9) |
+| 5 | 3 | 8 | (9,1) |
+| 6 | 1 | 0 | (1,1) |
+Čtverce obou odlišně orientovaných odečtů nerozliší zároveň jejich společné obrácení znaménka; proto se po třech dvojticích vrátí čtvercový odečet, ale celý dvojticový stav až po šesti. Modulo30 má P řád12, přičemž P⁶≡11I a čtvercová ručička postupuje (1,1),(1,19),(19,1) a opět se obnovuje po třech. To je jiná perioda než původní čtyřfázová polarita: zde máme třífázový odečet uvnitř společného modulárního času.
+@ Book|lcm_20_30,rootOrbit_register_20,rootOrbit_register_30,P30_exact_period_12,full_zone_table,T10_exact_period_12,complete_P10_clock_table,complete_hand_table
+## 24. Převod dvanácti stavů na tři a počet skrytých zdvihů
+Řekli jsme, že čtvercový odečet má tři směry, zatímco úplné stavové hodiny mají delší periodu. Označme vektor zaplnění dvanácti pozic v_j, j=0,…,11. Operátor F přičítá do složky i všechny v_j s j≡i modulo3.
+= F(v)=(v₀+v₃+v₆+v₉, v₁+v₄+v₇+v₁₀, v₂+v₅+v₈+v₁₁).
+Při každém posunu celé pozice o jeden krok se zbytek j mod3 posune též o jeden. Proto F T₁₂=T₃ F. Obdobně pro inverzní posun. Rozdíl obou posunů D₁₂ se tedy přenese na D₃=T₃−T₃⁻¹.
+~ clock
+Řádky matice F jsou indikátory tříd. Každý obsahuje čtyři jednotky a s ostatními řádky se nepřekrývá. Proto FFᵀ=4I₃. Pokud je jeden zdvižený obsah rovnoměrně rozdělen do čtyř předobrazů, jeho díl v každé kopii je celkový obsah dělený čtyřmi. Číslo 4 tu pochází z velikosti fibry, nikoli odhadem.
+Při úplném dvojtikovém čase modulo10 je šest stavů. Třífázová projekce má v každém směru dva předobrazy, například 0 a 3. Jejich rozdíl tří dvojtiků odpovídá obrácení znaménka celé matice P³=−I (mod10). Překryjem-li pouze třífázový odečet, zůstává jedna binární volba. Pro m nezávislých voleb je počet skrytých možností 2ᵐ. Při sledování kompletního času se rozdíl zachová.
+Tento postup vysvětluje, proč v následující geometrii musíme oddělit fázi, orientaci, počty událostí a jejich čtvercovou bilanci.
+@ Book|factor_intertwines_shift,factor_intertwines_inverse,factor_gram,factor_uniform,factor_kills_alternating,q63_fiber_card_two,joint_after_three,independent_hidden_choices
+@ main|root_clock,phase_clock,clock_normalization
+## 25. Jak vznikne třísměrná geometrie z Pellova bloku
+Dvojtik původního registru (p,q) má matici P=((3,4),(2,3)). Kniha II tento blok vloží do čtyřsouřadnicového prostoru (t,x,y,z): pro každý z prostorových směrů spojí souřadnici t s příslušnou prostorovou souřadnicí a ostatní ponechá. Tím vzniknou tři matice B_x, B_y, B_z. Jedna matice má tvar:
+% B_x|3,4,0,0;2,3,0,0;0,0,1,0;0,0,0,1
+% B_y|3,0,4,0;0,1,0,0;2,0,3,0;0,0,0,1
+% B_z|3,0,0,4;0,1,0,0;0,0,1,0;2,0,0,3
+Dvě aktivní souřadnice mají stejnou Pellovu normu t²−2x² a dvě neaktivní nemění hodnotu. Společná forma ve čtyřech souřadnicích je J₄=diag(1,−2,−2,−2); pro všechny tři matice platí BᵀJ₄B=J₄. Invertujeme změnou znamének mimodiagonálních hodnot 4 a 2. Např. inverzní x-blok ((3,−4),(−2,3)) dává s původním blokem identitu.
+Pellova rovnice sama popisuje dvojici; tato prostorová větev vzniká konkrétním vložením Knihy II. Vložené bloky mají společnou souřadnici t. Proto dva různé směrové kroky obecně nelze zaměnit. To je důležité: pokud by každý směr probíhal ve zcela oddělených souřadnicích, kroky by komutovaly a plaketová geometrie by nevznikla.
+Vezměme počáteční e₀=(1,0,0,0). B_y e₀=(3,0,2,0) a potom B_x dá (9,6,2,0). Opačné pořadí nejprve B_x e₀=(3,2,0,0), potom B_y=(9,2,6,0). V obou výsledcích je stejný hlavní úhrn 9, prostorové rozdělení se však liší. Zpětný odečet prvního čísla by tuto informaci nezachytil.
+@ Book|Bx,By,Bz,Bx_inv_right,By_inv_right,Bz_inv_right,Bx_preserves_J4,By_preserves_J4,Bz_preserves_J4,BxByDifference_explicit
+## 26. Uzavřený oběh a jeho nenulový výsledek
+Pro rovinu xy vytvoříme komutátor C_xy=B_x B_y B_x⁻¹ B_y⁻¹. Při vektorové aplikaci působí nejpravější matice jako první. Následující výpočet maticového součinu ukazuje každou etapu:
+% B_x B_y|9,4,12,0;6,3,8,0;2,0,3,0;0,0,0,1
+% B_x B_y B_x⁻¹|19,-24,12,0;12,-15,8,0;6,-8,3,0;0,0,0,1
+% C_xy|33,-24,-40,0;20,-15,-24,0;12,-8,-15,0;0,0,0,1
+Ačkoli obě aktivní směrové matice patří k vratným operátorům, jejich společný uzavřený oběh není identita. Z něj vyjmeme změnový operátor N_xy=C_xy−I.
+% N_xy|32,-24,-40,0;20,-16,-24,0;12,-8,-16,0;0,0,0,0
+Vynásobíme ho sám sebou. První prvek je 32²−24·20−40·12=64, první řádek druhý sloupec 32·(−24)+(−24)(−16)+(−40)(−8)=−64. Analogicky všechny složky:
+% N_xy²|64,-64,-64,0;32,-32,-32,0;32,-32,-32,0;0,0,0,0
+Každý sloupec N² je násobek u=(2,1,1,0). N²v=32(a−b−c)u pro v=(a,b,c,d). Po vynásobení N vektor u vynuluje, protože např. 32·2−24−40=0. Proto N³=0, přitom N a N² nejsou nulové. Vzniká přesná třístupňová struktura: změna, její terminální směr a konečné vynulování dalšího násobení.
+Tuto vlastnost lze použít i pro libovolnou n-tou mocninu C=I+N. Binomické rozvinutí má pouze tři členy, protože N³=0:
+= Cⁿ=I+nN+(n(n−1)/2)N².
+Výraz je celočíselný a přesný. Od této geometrické vlastnosti vede později přímá cesta k stopové identitě pro atomovou adresaci.
+@ Book|Cxy_explicit,Nxy_explicit,Nxy_sq_explicit,Nxy_cube_zero,Nxy_sq_action,terminalDirection_killed
+## 27. Opačná orientace, tři směry a geometrická chirálnost
+Opačný komutátor C_yx=B_y B_x B_y⁻¹ B_x⁻¹ je inverze C_xy. Protože N³=0, platí (I+N)⁻¹=I−N+N²: násobením se členy N a N² vzájemně vyruší a N³=0. Tedy N_yx=−N_xy+N_xy². Z tohoto vztahu vyjde N_yx²=N_xy² a N_yx³=0.
+V čtyřrozměrném prostoru permutace S cyklicky přesouvá x→y→z→x a ponechá t. Její třetí mocnina je identita. Konjugace S B_x S⁻¹=B_y; stejně se přenese C_xy na C_yz a následně C_zx. Ze tří směrů a dvou orientací vzniká šest geometrických plaket. Nejde o šest nepříbuzných matic, ale o odvozenou soustavu.
+~ planes
+Jejich třífázový geometrický posun je shodný s posunem T₃ v předchozí hodinové konstrukci. D₃=T₃−T₃⁻¹ má na (a,b,c) účinek (−b+c,a−c,−a+b). Součet tří výstupů je nula. D₃v=0 právě tehdy, když a=b=c; to je rovnoměrný režim. Druhá mocnina odpovídá zápornému Laplaceovu operátoru trojúhelníku: D₃² má diagonální prvky −2 a ostatní 1. Na součtově nulové rovině působí jako −3I. Třetí mocnina splňuje D₃³=−3D₃.
+Při zrcadlení souřadnic b↔c se D₃ změní na −D₃, ale D₃² se zachová. Rozlišujeme tedy směrovou informaci a její čtvercovou bilanci. Tentýž princip funguje i u obrácení plaketové orientace: terminální druhý stupeň zůstává, zatímco první operátor nese orientaci. Spojením N⊗D₃ získáme přesně nilpotentní prostorově-fázový operátor třetího stupně.
+@ Book|opposite_orientation_right,NxyReverse_formula,NxyReverse_sq,S_cycles_Bx,S_cycles_Cxy,S_cycles_Cyz,D3_sq_laplacian,D3_cube_relation,reflection_reverses_D3,Axy_cube_zero
+## 28. Rozdíl mezi návratem geometrie a návratem celého stavu
+Dvě opačně orientované události C_xy,C_yx mají součin I. Kdybychom sledovali pouze geometrický součin, nebyl by mezi nimi a prázdnou historií rozdíl. Ale vektorová historie má dva členy, každá událost nese vlastní čtvercovou bilanci. Pro jednotlivé aktivace r a −r je součet r²+(−r)²=2r². Vyrušení směrového přírůstku proto nemusí vynulovat aktivitu.
+Kniha II rozlišuje tři stupně: počet událostí, součet kladných počtů a jejich součet čtverců. Pro každou kladnou hodnotu n je 1≤n≤n². Součtem přes seznam získáme length≤Σn≤Σn². Pokud například dvě události mají velikosti 1 a 3, získáme délku 2, součet 4 a čtvercový součet 10.
+U dvojice počtů a,b orientací máme celkový počet a+b, počet uzavřených párů min(a,b), otevřený počet |a−b| a znaménkový zbytek a−b. Rovnice a+b=2min(a,b)+|a−b| zajišťuje přesnou bilanci. Z celkového a podepsaného registru lze obnovit a i b. Například 5 kladných a 3 záporné události mají 3 páry a dva otevřené členy, celkem 8; znaménkový zbytek +2. Při 1 kladné a 1 záporné je zbytek nula, počet je 2.
+Současně úplný posun události obsahuje i fázi T₃, tj. U_xy=C_xy⊗T₃ a U_yx=C_yx⊗T₃. Jejich součin je I⊗T₃². Geometrie se uzavřela, fáze se posunula o dvě pozice. Teprve tři takové páry obnovují celý součin. Přitom počet událostí zůstává zachován v historii. Tím se propojí předešlá signatura 1,0,1 s konkrétním prostorově-fázovým registrem.
+@ Book|returned_geometry_not_empty_process,three_scales,canonical_pair_decomposition,occupancy_decomposition,neutral_need_not_be_empty,closed_pair_phase_memory,three_closed_pairs_return
+# V. Gramova konstrukce a výpočet dvou fyzikálních odečtů
+## 29. Gramova matice: měření souběhu šesti orientací
+Každé plaketě přiřadíme změnovou matici N=C−I. Její čtvercový součet je Ω=Σ N_ij². Pro N_xy z kapitoly 26 spočteme jednotlivé řádky:
+= 32²+24²+40²=3200;
+= 20²+16²+24²=1232;
+= 12²+8²+16²=464.
+Součet je Ω=3200+1232+464=4896. Opačný operátor je −N+N². Jeho první tři řádky jsou (32,−40,−24), (12,−16,−8), (20,−24,−16). Mají stejné čtvercové součty v jiném pořadí: 3200+464+1232=4896.
+Dále pro dvě matice N_i,N_j definujeme G_ij=Σ N_i(ab)·N_j(ab). Například N_xy a N_yx dávají v prvním řádku 1024+960+960=2944, v druhém 240+256+192=688, ve třetím 240+192+256=688; celkem 4320. Součet s vlastní maticí je 4896. V ostatních směrech použijeme stejnou cyklickou permutaci souřadnic.
+| G | xy | yx | yz | zy | zx | xz |
+| xy | 4896 | 4320 | 2480 | 3024 | 2480 | 2256 |
+| yx | 4320 | 4896 | 2256 | 2480 | 3024 | 2480 |
+| yz | 2480 | 2256 | 4896 | 4320 | 2480 | 3024 |
+| zy | 3024 | 2480 | 4320 | 4896 | 2256 | 2480 |
+| zx | 2480 | 3024 | 2480 | 2256 | 4896 | 4320 |
+| xz | 2256 | 2480 | 3024 | 2480 | 4320 | 4896 |
+Všechny hodnoty mají konkrétní původ: šest operátorů je vytvořeno ze stejného bloku (3,2). Formální věta gram_all porovnává všech 36 členů z tohoto nového operátorového zápisu s Gramovou maticí uloženou v Knize II. Stejná matice se tak získává přes společný kořen a prostorový transport.
+@ Book|Nxy_frobeniusSq,NxyReverse_frobeniusSq,Nyz_frobeniusSq,Nzx_frobeniusSq
+@ main|all_six_norms,book_comm,gram_all
+## 30. Úplná událost: oddělení geometrické a fázové části
+Z kapitoly 28 víme, že při události působí C a S=T₃ současně. Jejich tenzorový součin A=C⊗S pracuje v dimenzi 4·3=12. Změnu A−I lze přesně rozdělit:
+= C⊗S−I = (C−I)⊗S + I⊗(S−I).
+První člen označíme G a druhý F. S je permutace tří pozic, takže obsahuje tři jedničky a její norma ΣS_ij²=3. Norma G je díky vlastnosti tenzorového součinu součinem norem:
+= ||G||²=||N||²·||S||²=4896·3=14688.
+Pro S−I jsou v každém ze tří řádků dvě nenulové hodnoty ±1. Norma je 6. Jednotková matice I₄ má čtyři jedničky, tedy ||F||²=4·6=24. Zbývá smíšený člen. Skalární součin G,F je ⟨N,I₄⟩·⟨S,S−I₃⟩. Stopa N je 32−16−16+0=0, takže smíšený člen se vynuluje. Celková energie úlohy v daném celočíselném smyslu:
+= ||A−I||²=14688+24+2·0=14712.
+~ energy
+U neaktivního posunu S⁰=I₃ vyjde fázová norma nula; u druhého netriviálního posunu S² je opět 6, tedy fázový příspěvek 24. Všechny šest orientací sdílí stejnou geometrickou normu a nulový smíšený člen; obě netriviální polohy tak dávají 14712. Lean kontroluje tento přesný výpočet dvanáctirozměrné matice pro všechny orientace.
+Na tomto místě máme úplnou událost, z níž lze číst samostatnou geometrickou i fázovou složku. To nám umožní vrátit celý výpočet zpět k Pellově orbitě a vybrat příslušné měřítko bez desetinného přizpůsobování.
+@ main|phase_residual_energy,full_event_orthogonality,all_full_event_reads
+## 31. Návrat geometrické události do původního Pellova měřítka
+Geometrický příspěvek 14688 je třikrát 4896. Číslo tři vzniklo počtem fází; čtyři vzniklo velikostí zdvihu F (FFᵀ=4I₃). Úplná událost se dá zpětně číst:
+= Ω=(14712−24)/3=4896.
+= g=Ω/(4·3)=4896/12=408.
+Předchozí aritmetický žebřík obsahuje stav (577,408) v tiku 8. Druhá souřadnice 408 je právě získané měřítko. Přímá kontrola jednotkové normy:
+= 577²=332929;  2·408²=332928;  rozdíl=1.
+Ve zdrojovém operátoru je navíc Ω=k²·d·y s k=2, d=3, y=408. Tentýž vztah je Ω=q₄·q₈=12·408. Obě rovnosti přímým celočíselným výpočtem pojí geometrickou bilanci s původní posloupností. Zdrojový certifikát gram_pell_bridge a full_event_recovers_pell ověřuje přesně tyto hodnoty.
+V tabulce původního vývoje je těsně před (577,408) stav (239,169). Přesný přechod:
+= 239+2·169=577;   239+169=408.
+Determinant předchozí a následující dvojice je 239·408−169·577=−1. Jejich normy jsou −1 a +1; rozdíl dřívější minus nová norma je −2. Současně 577−408=169. Máme tedy přirozeně orientované znaménko −1, normový skok −2 a hodnotu 169 odvozenou z předchozího stavu. Ty se objeví v pětisložkovém odečtu, který zavedeme nyní.
+@ main|gram_pell_bridge,returned_pell_scale,full_event_recovers_pell,predecessor_certificate
+## 32. Pět geometrických členů společného H
+Z dřívějšího fázového počtu 3 vytvoří Kniha II kartézský součin tří směrů po třech pozicích, tedy 27 elementárních míst. Zdvih F má velikost 4, geometrický návrat dává g=408 a x=577, předchůdce q₇=169, determinant D=−1 a změnu normy ΔQ=−2.
+V definovaném pětisložkovém odečtu Knihy II (definice 19.12) mají tyto komponenty následující role:
+| příspěvek | původ | hodnota |
+| 1 | kubický počet fází | 27 |
+| 2 | poměr návratu a souřadnice x | 408/577 |
+| 3 | předchozí přírůstek / čtveřice zdvihů | 169/(4·577) |
+| 4 | orientovaný determinant / x | −1/577 |
+| 5 | normový skok / kubický registr a g | −2/(27·408) |
+= H=27+408/577+169/(4·577)−1/577−2/(27·408).
+Společný jmenovatel z operátorů volíme D_H=4·577·27·408=25 424 928. Vynásobením H tímto jmenovatelem získáme pět celých čísel. První: 27D_H=686 473 056. Druhé: 408·4·27·408=17 978 112. Třetí: 169·27·408=1 861 704. Čtvrté: −4·27·408=−44 064. Páté: −2·4·577=−4 616. Součet je N_H=706 264 192.
+= H=N_H/D_H=706264192/25424928=22070756/794529.
+Tím je výpočet všech pěti členů úplný a reprodukovatelný. Celé hodnoty, jejich znaménka, počet zdvihů i kubický počet jsou odvozeny z předchozích částí. Způsob, jakým se pět členů kombinuje, je konkrétním definovaným odečtem Knihy II. Zdrojová věta signed_five_term_return ověřuje kladnost čitatele/jmenovatele a rovnost zkráceného zlomku celočíselným křížovým násobením.
+@ main|cube_normalization,signed_five_term_return,five_terms,return_denominator
+## 33. Odečet konstanty jemné struktury
+Ze stejného měřítka g=408 získá hrubý počet g/3+1=137. Tři jsou již známým počtem směrových fází; jednotku připojí definovaný modelový odečet. Zvolíme jeho racionální korekci 1/H. Výsledný model převrácené konstanty jemné struktury je
+= α_model⁻¹=137+1/H=137+794529/22070756.
+Společný čitatel vznikne z 137·22070756+794529. Násobení a sečtení: 137·22070756=3023693572, po přičtení 794529 dostaneme 3024488101.
+= α_model⁻¹ = 3024488101/22070756 ≈137,03599917465445.
+Zde nejsou hodnoty měření v žádném vstupu. Výpočet obsahuje pouze dříve definované operátory, celé výpočty a pravidlo odečtu. Věta fine_structure_exact potvrzuje hodnotu hrubé složky 137 a přesnou rovnost čitatele. Její výsledek se přenáší do společného joint_readout.
+Pro pozdější přenos si ponecháme přímo reziduum t=794529/22070756. Nevyjadřujeme je zaokrouhleným rozdílem dvou téměř stejných hodnot. Tato racionální informace je samostatným kladným členem modelu. Srovnání s měřením bude provedeno až po odvození druhého odečtu a společného součinu.
+@ main|fine_structure_exact,joint_readout
+## 34. Od geometrických vah k hmotnostnímu poměru
+Z plaketové normy Ω=4896 a d=3 získáváme objemovou modelovou váhu W_p=dΩ=14688. Terminální váhu Kniha II definuje jako W_e=k³=2³=8. Základní poměr je
+= W_p/W_e=14688/8=1836.
+Vlastnost geometrického návratu x²−2g²=1 určuje denominátor ε_D=2g²=332928. Postulát přímého odečtu v Knize II (19.24) spojuje společný H s hmotnostní korekcí:
+= μ_model = (W_p/W_e)(1+H/ε_D)
+= =1836(1+22070756/(794529·332928)).
+Výpočet můžeme organizovat jako dvě celočíselné váhy. V plném, nezkráceném H=N_H/D_H jsou M_p=W_p(D_H ε_D+N_H), M_e=W_e D_H ε_D. Dělíme pouze na závěr. Konkrétní Lean hodnoty jsou M_p=124339452872306688 a M_e=67717363433472. Po zkrácení:
+= μ_model=66135755417/36018648≈1836,1531897865793;
+= (m_e/m_p)_model=36018648/66135755417≈0,000544616868332338.
+Zkrácený zlomek je certifikován Bézoutovou identitou 36018648·(−5896374473)+66135755417·3211265=1. Kladné jmenovatele i křížové součiny jsou ověřeny v Lean.
+Geometrické váhy a přímá projekce jsou explicitní definice modelu. Všechny numerické členy jsou vypočteny z předchozí celočíselné konstrukce. Jako důležitý samostatný údaj zůstává reziduum u=μ_model−1836=5517689/36018648.
+@ main|coarse_weights,pell_residual,positive_model_weights,proton_electron_ratio,reduced_fraction_bezout,electron_proton_ratio
+## 35. Z obou výsledků vzniká jediný přenosový invariant
+Pro jemnou strukturu je t=α_model⁻¹−137=1/H. Pro hmotnostní poměr u=μ_model−1836=1836·H/(2g²). Vynásobením se společný H vyruší:
+= t·u=1836/(2·408²)=1836/332928.
+Zkrácením dostáváme 3/544. Tento koeficient lze vyjádřit z původní orbity bez H:
+= p₂²/(q₂²q₈)=3²/(2²·408)=9/1632=3/544.
+Tedy u=H·3/544 a t=1/H. Přímo kontrolujeme zkrácené zlomky: t=794529/22070756 a u=5517689/36018648. Jejich součin je přesně 3/544, nikoli rovnost získaná zaokrouhlením.
+~ transfer
+Zaveďme Φ(z)=c/z s c=3/544. Je-li z nenulové, existuje právě jedno y s zy=c: vydělíme z. Je-li z>0, také Φ(z)>0. Dvojí aplikace Φ(Φ(z))=c/(c/z)=z. Obě rekonstrukce jsou nyní možné: z modelového t vypočteme u=Φ(t), z modelového u získáme t=Φ(u). Přesný racionální operátor odpovídá převodu mezi oběma rezidui bez výběru numerické větve.
+Tento krok syntetizuje celou fyzikální část: jeden kořen → dvě směrové projekce → jeden invariant. Matematický výsledek je přesná rovnost v definovaném modelu. Její fyzikální test spočívá v nezávislém porovnání obou odečtů s měřením.
+@ main|scale_exact,model_residuals,product_invariant,product_exact,transfer_unique,involution,both_directions
+## 36. Numerická validace a zachování reziduální informace
+Pro srovnávací vrstvu použijeme pevné referenční hodnoty CODATA 2022 z validačního souboru repozitáře. Důkazové výpočty výše zůstávají racionální. Výsledky porovnáváme až nyní, po jejich odvození.
+| veličina | model | pevná reference |
+| α⁻¹ | 137,03599917465445… | 137,035999177 |
+| mₑ/mₚ | 0,000544616868332338… | 0,0005446170214889 |
+Relativní rozdíl model/reference−1 je pro převrácenou jemnou strukturu přibližně −0,01712 ppb a pro elektron/proton −0,28122 ppm. Podstatné je zachovat i znaménka rozdílů a odděleně sledovat t a u; v tomto rozsahu by běžné hrubé zaokrouhlování odstranilo informaci o odchylce.
+Z pevných referencí vypočteme racionální součin (α_ref⁻¹−137)(μ_ref−1836). Přesný zlomek uložený ve validaci je 7483198096029823973/1361542553722250000000, přibližně 0,005496117676. Modelový 3/544 je přibližně 0,005514705882. Rozdíl referenčního součinu vůči modelovému činí přibližně −0,337066 %. Tento údaj je jiný než relativní rozdíl samotných fyzikálních veličin.
+V rámci modelu tedy existuje konkrétní, přesně vyčíslená konfrontace s fyzikálními referencemi, kterou lze dále testovat. Smyslem invariantního přenosu je provázat oba výstupy a zachovat jejich rezidua v racionální podobě. Validace neslouží jako kalibrace parametrů; vstupní hodnoty jsou v samostatném Validation.lean.
+@ Validation|fixed reference comparison
+# VI. Pokračování od prostorových operátorů k adresaci hmoty
+## 37. Celočíselná stopa a holonomický registr
+Ze tří orientovaných geometrických operátorů C se v kapitole 26 odvodila každá mocnina C^Z=I+ZN+binom(Z,2)N². Z toho lze sestavit kompozici dvou prostorových oběhů C_yz^Z C_zx^Z. Kniha II rozvíjí stopu jejich součinu. Výsledný konečný kontrakční výraz je
+= 4+192Z²+512Z²(Z−1)+256Z²(Z−1)².
+Roznásobením 512Z²(Z−1)=512Z³−512Z² a 256Z²(Z−1)²=256Z⁴−512Z³+256Z². Kubické členy se vyruší, kvadratické dávají 192−512+256=−64. Zůstane 256Z⁴−64Z²+4=(16Z²−2)².
+= h(Z)=(16Z²−2)².
+Téže hodnotě odpovídá malá celočíselná matice A_Z=((4Z,−1),(1,0)); má determinant 1, stopu 4Z a stopu A_Z²=(4Z)²−2. Čtverec poslední stopy je přesně h(Z). Vidíme, jak se velká geometrická kompozice zredukuje na malý aritmetický odečet, jehož původ je dopředu znám.
+Pro kladné Z je 16Z²−2 kladné a přísně rostoucí, takže h je injektivní. Příklad h(1)=196, h(2)=3844, h(14)=9821956. Čísla vznikají z jednoho pravidla a přitom lze rozlišit jejich vstupní Z.
+@ Book|holonomic_trace,contracted_trace_formula,trace_AZ,det_AZ,trace_AZ_sq,h_from_integer_trace
+## 38. Atomová dvojice, třetí identifikátor a kapacitní věž
+Definovaný atomový stav má vstupy Z (kladné protonové číslo), A (nukleonové číslo) a q (nábojový údaj). Zapisujeme certifikát (h(Z),q,2A−q). Z prvního členu díky injektivitě získáme Z, z druhého q a z posledního a druhého 2A. Tři složky tak obnoví celý deklarovaný stav. Počty jsou P=Z, E=Z−q, N=A−Z.
+Pokud by se používal pouze hrubý pár (P−E,P+E+2N), stav (P,E,N)=(1,1,0) by dával (0,2) stejně jako (0,0,1). To je ztráta informace při hrubém odečtu. Certifikát s holonomickou adresou přidává třetí rozlišující složku. Například tritium s Z=1, A=3 a neutrální helium-3 s Z=2, A=3 mají odlišnou první adresu 196 versus 3844 a stejný A. Tím se kvalita aritmetického kódování ověřuje na konkrétních příkladech.
+Další část odvozuje liché nosiče 2l+1 z jednotkové posloupnosti a při dvojím obsazení kapacitu c_l=2(2l+1). Pro l=0,1,2,3 vyjdou 2,6,10,14. Vypočtěme celkovou kapacitu prvních n nosičů:
+= Σₗ₌₀ⁿ⁻¹(4l+2)=4·n(n−1)/2+2n=2n².
+| n | kumulativní kapacita |
+| 1 | 2 |
+| 2 | 8 |
+| 3 | 18 |
+| 4 | 32 |
+Z těchto čtyř čísel vyjdou identity 2+18=20, 32−2=30 a 2+8+18+32=60, které navazují na modulární věž. Empirické blokové pořadí 118 prvků je v Lean deklarováno jako vstupní registr; formálně je potvrzena jeho jedinečná adresace. Šestikanálový odečet má součet přesně Z pro každé Z. Takto je k dispozici vratný aritmetický kód deklarovaného atomového stavu, soustava kapacit a další geometrická vazba. 
+@ Book|certificate_injective,recover_counts,third_identifier_is_needed,capacity_quadruple,square_capacity_law,blocks_cover_118_uniquely,tower_capacity_identities,globalRegister_complete
+## 39. Syntéza: jeden kořen a dvě pokračování
+Procházeli jsme každé nové rozhraní v pořadí, v jakém jeho vstupy vznikaly. Ze slov ∅ a • a klasifikace vratného růstu vznikl operátor T. Dvojice jeho délek vytvořila Pellovu normu a dva typy návratu. Úplná matice Pⁿ−I určila vlastní modul N(n). Přesný řád tohoto modulu dal dělitelnost, gcd a nativní bit. Vlastní bit určil nový prvočíselný generátor. Kopírování patra, odebrání jediné větve a jeho reziduální bilance vysvětlily postupnou výstavbu rastru. Zrozené adresy, jejich fáze a transport současně rozvinuly binomické spektrum.
+~ overview
+Geometrická větev vychází z téhož T a dvojtiku P. Tři směrové vložky v prostoru vytvořily komutátory a jejich změnové operátory. Cyklické přepínání směrů se propojilo s fázovým časem modulo 10 a 30. Gramova soustava šesti orientací vytvořila Ω=4896 a úplná událost rozložila 14712 na geometrickou a fázovou část. Zpětným odečtem se vrátilo g=408, x=577 a předchozí stav (239,169). Definovaný pětisložkový H přešel do dvou racionálních modelových odečtů a jeho eliminace stanovila invariant 3/544. Další geometrické stopy a kapacity vytvořily adresovací registr deklarovaných atomových stavů.
+Přínos konstrukce je v těchto ověřených spojích, ve vedení informace při každém přenosu a ve schopnosti vrátit se k předchozím údajům. Tradiční Pellova posloupnost, modulární dělitelnost, determinantová báze, periodický prvočíselný rastr, polynomiální algebra a Gramovy součiny jsou zde využity jako provázané části. Nový výzkumný výsledek prezentujeme konkrétními kompozicemi a reprodukovatelnými odvozeními, nevystačíme si se shodou příkladů ani se seznamem deklarací.
+@ GenesisII|unified_generation,complete_composition
+@ main|blocks_orbit,joint_readout,product_exact,both_directions
+## 40. Reprodukční certifikát a práce se zdrojovým kódem
+Všechny výpočty uvedené v tomto výkladu vycházejí z ověřeného matematického stromu Aritmetické geneze. Referenční commit má SHA 2e92b8770ee3fa58a25d692ecf8e34eec037fbe8. Běh 51960859392 ověřil sedm modulů, společný vstup, Audit.lean, Validation.lean a samostatnou kontrolu v Pythonu. Celkem audit uváděl 2 573 teorémů, přísná kontrola 259 nativních kořenů navštívila 10 087 deklarací s nulou zakázaných analytických závislostí ve své uzávěře. Standardní logické axiomy Lean jsou propext, Quot.sound, Classical.choice.
+Pro praktickou kontrolu se v kořeni staženého repozitáře spustí:
+! elan toolchain install "$(cat lean-toolchain)"
+! export LEAN_NUM_THREADS=1
+! lake exe cache get
+! lake build
+! lake env lean AritmetickaGeneze.lean
+! lake env lean Audit.lean
+! lake env lean Validation.lean
+! python3 check.py
+Odkazy na konkrétní deklarace jsou uvedeny u odvození jako kompaktní certifikační poznámky. Při čtení lze nejprve sledovat matematický vývoj, teprve následně otevřít zdroj důkazu. PDF má výkladovou roli; ověření datových typů, předpokladů, rovností a indukcí provádí Lean nad připnutým zdrojovým kódem. 
+Původní auditní projekt TASA je samostatný. Historické jmenné prostory v novém zdrojovém stromu zajišťují dohledatelnost již vytvořených matematických souvislostí. Kořen, History, Words, Filters, GenesisII a Book tvoří jeden celek s AritmetickaGeneze.lean; validační data se připojují až v následném souboru.
+Pro všechny uvedené klíčové rovnosti je možné prostřednictvím repozitáře najít přesnou formalizaci, příslušné hypotézy i kompoziční propojení.
+@ main|joint_readout,product_exact
