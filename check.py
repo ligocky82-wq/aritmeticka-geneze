@@ -6,6 +6,9 @@ import re
 src = Path(__file__).with_name('AritmetickaGeneze.lean').read_text()
 assert not re.search(r'\b(sorry|admit|native_decide|axiom|obsN|obsD|alphaRefN|alphaRefD)\b',src)
 assert src.startswith('import AritmetickaGeneze.Book')
+for module in Path(__file__).with_name('AritmetickaGeneze').glob('*.lean'):
+    code = re.sub(r'/-.*?-/|--[^\n]*','',module.read_text(),flags=re.S)
+    assert not re.search(r'\b(sorry|admit|axiom|native_decide|obsN|obsD|alphaRefN|alphaRefD)\b',code),module
 src=Path(__file__).with_name('AritmetickaGeneze').joinpath('Root.lean').read_text()+src
 v=[(1,0)]
 for n in range(25):

@@ -728,7 +728,7 @@ theorem Dgeom_action (a b c : ℤ) :
     Dgeom.mulVec ![a,b,c] = ![-b+c, a-c, -a+b] := by
   rw [Dgeom_explicit]
   ext i
-  fin_cases i <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three] <;> ring
+  fin_cases i <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three]; ring
 
 theorem Dgeom_kernel_forward (a b c : ℤ)
     (h : Dgeom.mulVec ![a,b,c] = 0) : a = b ∧ b = c := by

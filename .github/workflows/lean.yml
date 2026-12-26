@@ -16,6 +16,8 @@ jobs:
       - run: lake build
       - run: lake env lean AritmetickaGeneze.lean
       - run: lake env lean Audit.lean
-      - run: lake env lean Validation.lean
-      - run: python3 check.py
+      - if: always()
+        run: lake env lean Validation.lean
+      - if: always()
+        run: python3 check.py
       - run: git diff --exit-code -- lake-manifest.json

@@ -16,11 +16,11 @@ theorem common_step (v : ℤ × ℤ) : UDG.Chapter01.rootStep v = TASA.GenesisRo
 theorem common_orbit (n : ℕ) : UDG.Chapter01.rootOrbit n = orbit n := by
   induction n with
   | zero => rfl
-  | succ n ih => rw [UDG.Chapter01.rootOrbit_succ, ih] <;> rfl
+  | succ n ih => rw [UDG.Chapter01.rootOrbit_succ, ih]; rfl
 theorem phase_orbit (n : ℕ) : TASA.GenezeII.Phase.state n = TASA.orbit n := by
   induction n with
   | zero => rfl
-  | succ n ih => rw [TASA.GenezeII.Phase.state, ih] <;> rfl
+  | succ n ih => rw [TASA.GenezeII.Phase.state, ih]; rfl
 def doubleTick (n : Nat) := orbit (2*n)
 theorem pell_states : doubleTick 1 = (3,2) ∧ doubleTick 2 = (17,12) ∧
     doubleTick 4 = (577,408) := by decide
@@ -233,6 +233,8 @@ end UDG.GeometricClosure
 
 
 namespace UDG.ResidualTransfer
+set_option maxRecDepth 10000
+set_option maxHeartbeats 1000000
 open UDG.GeometricClosure UDG.MassRatio
 
 def H : ℚ := (num : ℚ) / den

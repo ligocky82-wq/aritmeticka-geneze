@@ -322,13 +322,21 @@ run_cmd do
   let mut roots : Array Name := #[]
   let mut thms : Nat := 0
   let mut graph : Array String := #["source\tentry\tdestination"]
+  -- Imported compiler-only specializations are not proof roots. Never
+  -- filter the transitive closure: any axiom used there must be allowed.
+  let mut ignored := 0
   for (n, info) in env.constants do
     if (env.getModuleIdxFor? n).any (fun idx => indices.contains idx) then
       match info with
-      | .axiomInfo _ => throwError m!"New axiom {n}"
-      | .thmInfo _ => thms := thms + 1
-      | _ => pure ()
-      roots := roots.push n
+      | .thmInfo _ =>
+        thms := thms + 1
+        roots := roots.push n
+      | .defnInfo _ | .opaqueInfo _ | .inductInfo _ | .ctorInfo _ | .recInfo _ =>
+        unless info.isUnsafe do
+          roots := roots.push n
+      | _ => ignored := ignored + 1
+  logInfo m!"Non-definition/non-theorem entries outside root set: {ignored}"
+  if thms < 1529 then throwError "Missing theorems"
   if roots.isEmpty then throwError "Empty entry"
   let (_, st) := ((roots.forM Lean.CollectAxioms.collect).run env).run {}
   let mut total : Nat := 0
@@ -349,7 +357,7 @@ run_cmd do
   for n in st.axioms do
     unless [`propext, `Quot.sound, `Classical.choice].contains n do
       throwError m!"Unexpected axiom {n}"
-  let models := [`UDG.GeometricClosure.joint_readout, `UDG.GeometricClosure.gram_all, `UDG.GeometricClosure.blocks_orbit]
+  let models := [`UDG.GeometricClosure.joint_readout, `UDG.GeometricClosure.gram_all, `UDG.GeometricClosure.blocks_orbit, `UDG.ResidualTransfer.both_directions, `UDG.ResidualTransfer.transfer_unique]
   let (_, ms) := ((models.forM Lean.CollectAxioms.collect).run env).run {}
   for n in ms.visited do
     if [`Real,`Complex,`NNReal,`ENNReal,`EReal,`Nat.totient].any (fun p => p.isPrefixOf n) then

@@ -17,3 +17,5 @@ Jednotný výpočet modelů používá celočíselný stav TASA.GenezeII.Phase.s
     f733f70614c4ee652bd04d147077d93dc6db476eff1b277a90762a36aacbf80f  models/UDG_HmotnostniPomer.lean
     5d79cfc20d5150439fb0b7904adcd738423f97d18200c999e54c5c3669666d91  models/UDG_Lean_audit_Kniha_II_kapitoly_1_az_15_v0.5.zip
     af757f1b45b68202f82cb94161d05d3402a2447e5cc69d6b3e817fa3f9184f34  UDG_Kniha_II_diskretni_algebra_a_hmota_v3.2 (1).pdf
+
+The integrated version also proves the residual identity and transfer, cross-checks the Chapter 05 commutator, and tests the 36 matrix entries. The last tactic separator of Book.lean Dgeom_action is simplified to address a linter warning. Audit.lean enumerates theorem, safe definition, constructor, inductive, recursor and opaque roots from the seven modules. Compiler-generated axiom entries are not used as roots. No axiom is suppressed from the reachable closure. The only admitted standard axioms are propext, Classical.choice and Quot.sound. check.py independently rejects source axioms, sorry, admit, native_decide and the named measurement inputs.

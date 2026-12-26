@@ -18,6 +18,8 @@ theorem relative_ppm_interval :
 end UDG.MassRatio
 
 namespace UDG.Validation
+set_option maxRecDepth 10000
+set_option maxHeartbeats 1000000
 open UDG.GeometricClosure UDG.MassRatio
 def alphaRefN : Int := 137035999177
 def alphaRefD : Int := 1000000000
@@ -31,6 +33,8 @@ end UDG.Validation
 
 
 namespace UDG.Validation
+set_option maxRecDepth 10000
+set_option maxHeartbeats 1000000
 open UDG.MassRatio
 def referenceProduct : ℚ :=
   ((alphaRefN : ℚ) / alphaRefD - 137) * ((obsD : ℚ) / obsN - 1836)
