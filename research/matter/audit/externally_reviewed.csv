@@ -1,0 +1,10 @@
+Z,A,status,source,notes
+95,231,published_observation,https://english.cas.cn/newsroom/research-news/202604/t20260416_1157440.shtml,2026 announcement before model run
+103,251,published_observation,https://english.imp.cas.cn/news/ln/202212/t20221208_325392.html,2022 published observation before model run
+97,235,published_observation,https://english.cas.cn/newsroom/research-news/202604/t20260416_1157440.shtml,2026 announcement before model run
+110,268,NUBASE2026_estimated_fields,https://amdc.impcas.ac.cn/masstables/Ame2026/nubase_1.mas26,mass and half-life marked with hash; independent observation not checked
+112,273,NUBASE2026_no_ground_entry,https://amdc.impcas.ac.cn/masstables/Ame2026/nubase_1.mas26,no row matching 273 1120
+114,278,NUBASE2026_no_ground_entry,https://amdc.impcas.ac.cn/masstables/Ame2026/nubase_1.mas26,no row matching 278 1140
+116,283,NUBASE2026_no_ground_entry,https://amdc.impcas.ac.cn/masstables/Ame2026/nubase_1.mas26,no row matching 283 1160
+103,250,NUBASE2026_estimated_fields,https://amdc.impcas.ac.cn/masstables/Ame2026/nubase_1.mas26,mass and half-life marked with hash; independent observation not checked
+109,265,NUBASE2026_estimated_fields,https://amdc.impcas.ac.cn/masstables/Ame2026/nubase_1.mas26,mass and half-life marked with hash; independent observation not checked

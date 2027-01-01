@@ -1,0 +1,10 @@
+native sha256 82d6e3486527570ee40b2111e8215724f30ca9ebd74d14a1cd8375f78ad1462b
+reference address overlap 2635
+candidate register 3078 historical gaps 3025; future 53
+externally reviewed 9
+Z095-A231 13 41 published_observation first_projected_gap_R13_R15;two_arithmetic_paths
+Z103-A251 13 45 published_observation first_projected_gap_R13_R15;two_arithmetic_paths
+Z110-A268 14 48 NUBASE2026_estimated_fields first_projected_gap_R13_R15;two_arithmetic_paths
+Z112-A273 14 49 NUBASE2026_no_ground_entry first_projected_gap_R13_R15;two_arithmetic_paths
+Z114-A278 14 50 NUBASE2026_no_ground_entry first_projected_gap_R13_R15;two_arithmetic_paths
+Z116-A283 14 51 NUBASE2026_no_ground_entry first_projected_gap_R13_R15;two_arithmetic_paths

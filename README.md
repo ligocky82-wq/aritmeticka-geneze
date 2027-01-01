@@ -5,6 +5,12 @@ Verze 0.1 · Lean 4.19.0 · Mathlib 4.19.0 · MIT
 
 Jednotná diskrétní konstrukce od slov 0 a 1 přes aritmetickou genezi, prvočíselné adresy a fázovou strukturu až k celočíselné geometrii a společnému modelu dvou bezrozměrných fyzikálních veličin.
 
+## Rozšíření: Aritmetická geneze hmoty (pracovní větev)
+
+- [Koncepce formálního rozšíření](docs/matter/CONCEPT.md) · [registr mezioborových mostů](docs/matter/BRIDGES.tsv) · [konsolidační revize 1. 1. 2027](docs/matter/REVISION-2027-01-01.md).
+- [První Lean adresní a fázový most](Matter.lean) · [audit závislostí](MatterAudit.lean).
+- [Výpočetní registr adres](research/matter/core/native_addresses.csv) · [registr kandidátů a predikcí](research/matter/audit/candidates.csv). Historický snapshot a stav aktuálního ověření jsou evidovány odděleně od konstrukce.
+
 ## Dokumentace a kompletní důkazový korpus
 
 - **[Stáhnout monografii — Aritmetická geneze v0.1: úplný konstrukční vývoj](docs/Aritmeticka-geneze-v0.1.pdf)** · 42 stran, 40 navazujících matematických odvození, výpočty a diagramy. [Krátký deklarační průvodce](docs/guide/Aritmeticka-geneze-register-v0.1.pdf).

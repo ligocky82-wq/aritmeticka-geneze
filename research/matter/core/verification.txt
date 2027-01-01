@@ -1,0 +1,8 @@
+H 294 permutation families [('abb/ab', 1163), ('abb/ba', 1960), ('bab/ab', 1163), ('bab/ba', 1163), ('bba/ab', 1960), ('bba/ba', 1163)]
+F,C,X,intersection,consolidated 5226 2029 98 1626 5660
+H 309 permutation families [('abb/ab', 1223), ('abb/ba', 2062), ('bab/ab', 1223), ('bab/ba', 1223), ('bba/ab', 2062), ('bba/ba', 1223)]
+F,C,X,intersection,consolidated 5508 2134 98 1679 5994
+Future equals original: 53
+State, projection and Gram equivalence: 43365
+Five-term reduction preserves model: 22070756/794529 3024488101/22070756 66135755417/36018648 residual product 3/544
+PASS; Python only. No empirical inputs.
