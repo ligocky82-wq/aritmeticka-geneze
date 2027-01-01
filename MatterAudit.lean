@@ -30,4 +30,11 @@ run_cmd do
   for n in st.axioms do
     unless [`propext, `Quot.sound, `Classical.choice].contains n do
       throwError m!"Unexpected axiom: {n}"
+  let required : List Name :=
+    [`TASA.GenezeII.Phase.p, `TASA.GenezeII.Phase.q,
+     `TASA.GenezeII.Phase.readFour, `TASA.GenezeII.Spectrum.fresh_iff_coprime,
+     `TASA.GenezeII.Unified.native_address_birth, `TASA.GenezeII.Unified.natural_crt60]
+  for n in required do
+    unless st.visited.contains n do
+      throwError m!"Missing direct Geneze II bridge in audited closure: {n}"
   logInfo m!"Matter roots {roots.size}; axioms {st.axioms}; no blocked dependencies"

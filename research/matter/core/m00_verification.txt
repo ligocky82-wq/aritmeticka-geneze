@@ -1,0 +1,4 @@
+Signed states: 90601 {'negative_R': 45250, 'zero_R': 101, 'positive_R': 45250}
+Return times: 499424 for |R|=1..400
+Control-strip equivalence: 80601
+PASS: M00 integer reconstruction, exact first return, lift growth, common divisor, scalar moduli; Python only

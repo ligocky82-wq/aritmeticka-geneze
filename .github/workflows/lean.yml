@@ -18,6 +18,7 @@ jobs:
       - run: lake env lean Audit.lean
       - run: lake env lean MatterAudit.lean
       - run: python3 research/matter/check_matter.py
+      - run: python3 research/matter/core/verify_m00.py
       - run: python3 research/matter/core/verify_reduction.py
       - run: python3 research/matter/audit/build_registry.py
       - run: git diff --exit-code -- research/matter/core/native_addresses.csv research/matter/audit/candidates.csv

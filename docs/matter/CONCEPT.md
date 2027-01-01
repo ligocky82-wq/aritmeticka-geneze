@@ -10,7 +10,7 @@ Rozšíření existujícího repozitáře, nikoli nová soustava axiomů. Jeden 
 - [Existující samostatná aritmetická geneze včetně fyzikálních odečtů](https://github.com/ligocky82-wq/aritmeticka-geneze/tree/dcba4689c2de42b1cced44184bc3838cd1081889), commit dcba4689c2de42b1cced44184bc3838cd1081889.
 - [Původ zdrojů](../../PROVENANCE.md) a původní deklarační index.
 - [Ishango](https://github.com/ligocky82-wq/ishango-pell): historická modulární větev; rekonstrukci skalárního návratu A oddělit od návratu celé Pellovy matice.
-- [BRIDGES.tsv](BRIDGES.tsv): 19 dohledaných párů zdrojové a lokální deklarace, včetně commitů, řádků a role. Přímý odkaz na upstream a volání již integrované deklarace má přednost před druhou implementací. Původní jmenné prostory zůstávají z důvodu provenance, audit TASA není konstrukčním vstupem.
+- [BRIDGES.tsv](BRIDGES.tsv): 19 dohledaných párů zdrojové a lokální deklarace, včetně commitů, řádků a role. Rozšíření M00 přidává samostatné odkazy na Ishango a přesné podmínky návratu. Přímý odkaz na upstream a volání již integrované deklarace má přednost před druhou implementací. Původní jmenné prostory zůstávají z důvodu provenance, audit TASA není konstrukčním vstupem.
 
 ## 2. Jedna hierarchie
 
@@ -37,7 +37,7 @@ aritmetická konstrukce -> zmrazený výstup -> samostatný empirický audit
 
 | Část | Obsah a zdroj | Příští výstup |
 |---|---|---|
-| M00 Společný most | Root, X/Y/Z, Geneze II; adresní inverze, fáze, primitivita, moduly | Matter.lean, BRIDGES.tsv, MatterAudit.lean. Následně minimalita periody, lift pro R>0, doména R<=0 a přímé mapy dědění. |
+| M00 Společný most | Root, X/Y/Z, Geneze II; adresní inverze, fáze, primitivita, moduly | Matter.lean, BRIDGES.tsv, MatterAudit.lean. Doplněn návrh univerzálních důkazů minimality periody, zdvihu i pro R<0, R=0, úplné primitivity a přenosu fáze; viz [M00](M00.md). Přijímací běh Lean a tranzitivního auditu je další krok. |
 | M01 Částice a konstanty | Stávající GeometricClosure, MassRatio, ResidualTransfer; 14712=14688+24, alfa, poměr m_e/m_p | Důkaz algebraické redukce H; odvodit jedinečný výběr pěti odečtů a projekce, orientační rozdíl neutronu, mion. |
 | M02 Atom a elektronový obal | Book Chapter14/15, h(Z), 2n² | Odvození obsazení, valence a ionizace ze stavů místo empirického seznamu bloků; geometrický identifikátor nezaměňovat s výběrem existence. |
 | M03 Nuklidový registr | Slova, všech šest pořadí obrazů, F/C/X, redukce na interval R | Obecné důkazy zahrnutí a rovnosti množin, výběr poloměru, odstranění redundantních konstrukcí, úplné aritmetické svědky, konečné horizonty. |
@@ -67,7 +67,7 @@ Pro R=3Z−2N, D=N−Z platí přesná inverze Z=R+2D, N=R+3D a A=2R+5D. V kanon
 
 Čtyřkanálový odečet přímo používá [readFour](https://github.com/ligocky82-wq/TASA-matematika/blob/d35611fbb62a85cb0a04f49052e8b83b9fefb7b8/TASA/GenezeII/Phase.lean#L240). Pro (P,N,P,N) jsou poslední dva odečty nulové; jsou nulové právě při rovnosti dvojic protilehlých složek. To jsou simultánní nulové kanály, zatímco [spectrum_disjoint](https://github.com/ligocky82-wq/TASA-matematika/blob/d35611fbb62a85cb0a04f49052e8b83b9fefb7b8/TASA/GenezeII/Spectrum.lean#L102) popisuje dvě vzájemně disjunktní třídy kořenů. Oba mechanismy patří do Geneze II, musí zůstat typově odlišné.
 
-Přechod beta (Z,N)->(Z+1,N−1) zachovává A a mění R o 5, D o −2; přesun (Z,N)->(Z+6,N+9) zachovává R, mění D o 3 a A o 15. Skalární modulo 60 se propojuje s původním [natural_crt60](https://github.com/ligocky82-wq/TASA-matematika/blob/d35611fbb62a85cb0a04f49052e8b83b9fefb7b8/TASA/GenezeII/Unified.lean#L59). Následuje plný důkaz minimálního návratu L=4R/gcd(3,R) a růstu 15L.
+Přechod beta (Z,N)->(Z+1,N−1) zachovává A a mění R o 5, D o −2; přesun (Z,N)->(Z+6,N+9) zachovává R, mění D o 3 a A o 15. Skalární modulo 60 se propojuje s původním [natural_crt60](https://github.com/ligocky82-wq/TASA-matematika/blob/d35611fbb62a85cb0a04f49052e8b83b9fefb7b8/TASA/GenezeII/Unified.lean#L59). Rozšíření [M00](M00.md) zavádí přesný návrat L=4|R|/gcd(3,|R|), růst 15L a zdvih pro každý nenulový R. Stav certifikace je evidován v GitHub Actions.
 
 ## 5. Kandidátní registr a historie
 
@@ -85,6 +85,7 @@ lake build
 lake env lean Audit.lean
 lake env lean MatterAudit.lean
 python3 research/matter/check_matter.py
+python3 research/matter/core/verify_m00.py
 python3 research/matter/core/verify_reduction.py
 python3 research/matter/audit/build_registry.py
 git diff --exit-code -- research/matter/core/native_addresses.csv research/matter/audit/candidates.csv
