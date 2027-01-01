@@ -1,0 +1,5 @@
+Canonical state forms: 43659
+All unordered isobar pairs including identity: 4322339
+Distinct mirror equalities: 21756
+Example A=100, Z=43->50: J = 81920 Delta G = -3801696
+PASS: polarization and exact asymmetry ordering; no physical input

@@ -185,4 +185,44 @@ theorem rooted_overlap_strip (z a : ℤ) :
   rw [same_first_traversal]
   exact UDG.Matter.M03.one_traversal_strip z a
 
+
+-- Polarization at the actual source state, not just its displacement.
+def planeBilinear (x y z u v w : ℤ) : ℤ :=
+  diag*(x*u+y*v+z*w)+off*(x*v+x*w+y*u+y*w+z*u+z*v)
+
+def gramState (p0 p1 p2 n0 n1 n2 : ℤ) : ℤ :=
+  3*(planeForm p0 p1 p2+planeForm n0 n1 n2)+
+  96*((p0+p1+p2)^2+(n0+n1+n2)^2+(p0+p1+p2)*(n0+n1+n2))
+
+-- One signed transfer from N to P. The cross-term can compensate J.
+theorem gram_state_change (p0 p1 p2 n0 n1 n2 x y z : ℤ) :
+    gramState (p0+x) (p1+y) (p2+z) (n0-x) (n1-y) (n2-z)-
+      gramState p0 p1 p2 n0 n1 n2 =
+      massDisplacement x y z+
+      6*planeBilinear (p0-n0) (p1-n1) (p2-n2) x y z+
+      96*((p0+p1+p2)-(n0+n1+n2))*(x+y+z) := by
+  unfold gramState massDisplacement planeBilinear planeForm
+  ring
+
+theorem gram_whole_cycle_change (p0 p1 p2 n0 n1 n2 k : ℤ) :
+    gramState (p0+k) (p1+k) (p2+k) (n0-k) (n1-k) (n2-k)-
+      gramState p0 p1 p2 n0 n1 n2 =
+      77920*(3*k)*((3*k)+(p0+p1+p2)-(n0+n1+n2)) := by
+  rw [gram_state_change]
+  simp only [massDisplacement,planeBilinear,planeForm,diag_value,off_value]
+  ring
+
+-- Compact diagnostic already obtained in the previous revision.
+def phaseResidue (k : ℤ) : ℤ := (k%3)*(3-k%3)
+def compactMass (z a : ℤ) : ℤ :=
+  19528*a^2+19480*(a-2*z)^2+8192*(phaseResidue z+phaseResidue (a-z))
+
+theorem compact_mass_change (z a d : ℤ) :
+    compactMass (z+d) a-compactMass z a =
+    77920*d*(d-(a-2*z))+
+    8192*(phaseResidue (z+d)+phaseResidue (a-(z+d))-
+          phaseResidue z-phaseResidue (a-z)) := by
+  unfold compactMass
+  ring
+
 end UDG.Matter.M05
