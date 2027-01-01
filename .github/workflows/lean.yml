@@ -20,7 +20,10 @@ jobs:
       - run: python3 research/matter/check_matter.py
       - run: python3 research/matter/core/verify_m00.py
       - run: python3 research/matter/core/verify_reduction.py
+      - run: python3 research/matter/core/verify_m03.py
       - run: python3 research/matter/audit/build_registry.py
+      - run: git diff --exit-code -- research/matter/core/native_addresses.csv research/matter/audit/candidates.csv
+      - run: python3 research/matter/audit/build_registry.py --minimal
       - run: git diff --exit-code -- research/matter/core/native_addresses.csv research/matter/audit/candidates.csv
       - if: always()
         run: lake env lean Validation.lean

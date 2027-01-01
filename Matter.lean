@@ -85,13 +85,15 @@ theorem quadrature_zero_iff (a b c d : ℤ) :
     ((TASA.GenezeII.Phase.readFour (a,b,c,d)).2.2.1 = 0 ∧
       (TASA.GenezeII.Phase.readFour (a,b,c,d)).2.2.2 = 0) ↔
       a = c ∧ b = d := by
-  simp [TASA.GenezeII.Phase.readFour]
+  simp only [TASA.GenezeII.Phase.readFour]
+  omega
 
 theorem beta_four_read (p n : ℤ) :
     TASA.GenezeII.Phase.readFour (p+1,n-1,p+1,n-1) =
       (2*(p+n), 2*(p-n)+4, 0, 0) := by
   rw [repeated_four_read]
   refine Prod.ext ?_ (Prod.ext ?_ (Prod.ext ?_ ?_))
+  all_goals (try dsimp)
   all_goals omega
 
 -- Scalar A return is separate from the complete Pell matrix orbit.

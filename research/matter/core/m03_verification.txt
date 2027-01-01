@@ -1,0 +1,8 @@
+Conjugacy word checks: 1533
+Exact G prefix checks: 9819
+Cyclic window comparisons: 1142594
+H 294 factor counts 1960 F,C,X,intersection,total 5226 2029 98 1626 5660
+H 309 factor counts 2062 F,C,X,intersection,total 5508 2134 98 1679 5994
+H 600 factor counts 4050 F,C,X,intersection,total 10988 4171 98 2088 13102
+Three-plane first traversal and 35 unique displacement/remainder pairs: PASS
+PASS: M03; exact arithmetic only

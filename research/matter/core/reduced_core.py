@@ -25,9 +25,10 @@ def legal_pairs(rule):
         if new==pairs: return sorted(new)
         pairs=new
 
-def factor_families(horizon):
+def factor_families(horizon, selected=None):
     families={}
     for name,rule in rules().items():
+        if selected is not None and name not in selected: continue
         w={a:a for a in "ab"}
         while min(map(len,w.values()))<horizon:
             w={a:substitute(w[a],rule) for a in "ab"}
@@ -66,19 +67,32 @@ def control_strip(horizon):
     # floor(q*A/s)>0 in the original definition; exact inequality replaces floor.
     return {(z,a) for a in range(1,horizon+1) if q*a>=s for z in range(1,a+1)
             if -(r+1)*s+1<=s*z-q*a<=r*s}
-def construct(horizon=294):
+def construct(horizon=294, selected=None):
     p,q=pell(2);planes=p
-    families=factor_families(horizon)
+    families=factor_families(horizon, selected)
     F=extend(set.union(*families.values()))
     C=control_strip(horizon)
     B=F|C
     dz,dn=planes*q,planes*p;da=dz+dn
     X={(z+dz,a+da) for z,a in B if 2*z>a and 2*(z+dz)<=a+da<=horizon}
     return {'families':families,'F':F,'C':C,'X':X,'intersection':F&C,'consolidated':B|X}
-def future(horizon=294):
+def minimal_order():
+    u,v=word_update("a","b")
+    return (u+"/"+v[::-1],)
+
+def construct_minimal(horizon=294):
+    """Single S family; all-horizon argument in docs/matter/M03.md.
+    The original six-family construction remains the independent regression path.
+    """
+    return construct(horizon, selected=minimal_order())
+
+def future(horizon=294, selected=None):
     p,q=pell(2);next_h=horizon+p*(p+q)
-    c=construct(next_h)
+    c=construct(next_h, selected=selected)
     return {(z,a) for z,a in c['intersection'] if a>horizon}
+
+def future_minimal(horizon=294):
+    return future(horizon, selected=minimal_order())
 
 def rho(k):
     r=k%3

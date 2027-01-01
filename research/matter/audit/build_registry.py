@@ -5,9 +5,12 @@ from pathlib import Path
 import sys,csv,math
 base=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(base/'core'))
-from reduced_core import construct,future,coordinates
+from reduced_core import construct,future,construct_minimal,future_minimal,coordinates
 A=294
-c=construct(A);f=future(A);all_addresses=c['consolidated']|f
+minimal="--minimal" in sys.argv
+c=construct_minimal(A) if minimal else construct(A)
+f=future_minimal(A) if minimal else future(A)
+all_addresses=c['consolidated']|f
 def descriptor(z,a):
     r,d=coordinates(z,a-z); j=d%(4*r) if r>0 else ''
     return (f'Z{z:03d}-A{a:03d}',z,a,a-z,r,d,j,int(math.gcd(z,a-z)==1))

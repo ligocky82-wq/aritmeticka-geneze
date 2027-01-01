@@ -40,7 +40,7 @@ aritmetická konstrukce -> zmrazený výstup -> samostatný empirický audit
 | M00 Společný most | Root, X/Y/Z, Geneze II; adresní inverze, fáze, primitivita, moduly | Matter.lean, BRIDGES.tsv, MatterAudit.lean. Doplněn návrh univerzálních důkazů minimality periody, zdvihu i pro R<0, R=0, úplné primitivity a přenosu fáze; viz [M00](M00.md). Přijímací běh Lean a tranzitivního auditu je další krok. |
 | M01 Částice a konstanty | Stávající GeometricClosure, MassRatio, ResidualTransfer; 14712=14688+24, alfa, poměr m_e/m_p | Důkaz algebraické redukce H; odvodit jedinečný výběr pěti odečtů a projekce, orientační rozdíl neutronu, mion. |
 | M02 Atom a elektronový obal | Book Chapter14/15, h(Z), 2n² | Odvození obsazení, valence a ionizace ze stavů místo empirického seznamu bloků; geometrický identifikátor nezaměňovat s výběrem existence. |
-| M03 Nuklidový registr | Slova, všech šest pořadí obrazů, F/C/X, redukce na interval R | Obecné důkazy zahrnutí a rovnosti množin, výběr poloměru, odstranění redundantních konstrukcí, úplné aritmetické svědky, konečné horizonty. |
+| M03 Nuklidový registr | Slova, všech šest pořadí obrazů, F/C/X, redukce na interval R | Viz [M03](M03.md): obecný kombinatorický argument 6→2→1 podle konjugace, reverze a celočíselných prefixů; první průchod tří rovin přesně vymezuje interval. Lean lemmata připravena, úplný jazykový důkaz ještě převést do Lean. Výběr prvního průchodu jako fyzikální selekce zůstává samostatný krok. |
 | M04 Rodiny nuklidů | Geneze II: birth, phase, inheritance, finite_asymmetry; společná adresace | Izobary A, izotopy Z, izotony N, izomery s dodatkovým stavem; přesná korespondence operátorů a metrik pater; srovnat skutečně měřené počty odděleně. |
 | M05 Hmotnosti, vazby, rozpady | Kniha II/III; Gram, D3, beta, parita | Odvodit přesný převod geometrie na hmotnost/energii a nesymetrický člen; příklad Si, Mo; odvodit neutronovou relativní hmotnost, testovat na nezávislých izobarách. |
 | M06 Krystaly a materiály | Dvě simultánní nuly readFour, D3 a původní symetrické transporty | Odvodit obsazení/bázi, pak amplitudu a vyhasínání. FCC Ag a diamant Si jako referenční geometrie, dále předem určené testy. |
@@ -87,7 +87,10 @@ lake env lean MatterAudit.lean
 python3 research/matter/check_matter.py
 python3 research/matter/core/verify_m00.py
 python3 research/matter/core/verify_reduction.py
+python3 research/matter/core/verify_m03.py
 python3 research/matter/audit/build_registry.py
+git diff --exit-code -- research/matter/core/native_addresses.csv research/matter/audit/candidates.csv
+python3 research/matter/audit/build_registry.py --minimal
 git diff --exit-code -- research/matter/core/native_addresses.csv research/matter/audit/candidates.csv
 ```
 

@@ -2,9 +2,11 @@
 from pathlib import Path
 import re
 root = Path(__file__).resolve().parents[2]
-src = (root / "Matter.lean").read_text()
-code = re.sub(r"/-.*?-/|--[^\n]*", "", src, flags=re.S)
-assert code.strip().startswith("import AritmetickaGeneze.GenesisII")
-assert not re.search(r"\b(sorry|admit|axiom|native_decide|unsafe|obsN|obsD|alphaRefN|alphaRefD|empiricalBlocks|empiricalBlockCapacities)\b", code)
-assert not re.search(r"^import .*Validation", code, flags=re.M)
-print("PASS: Matter source guard")
+for module, expected in (("Matter.lean", "import AritmetickaGeneze.GenesisII"),
+                         ("MatterM03.lean", "import Matter")):
+    src = (root / module).read_text()
+    code = re.sub(r"/-.*?-/|--[^\n]*", "", src, flags=re.S)
+    assert code.strip().startswith(expected), module
+    assert not re.search(r"\b(sorry|admit|axiom|native_decide|unsafe|obsN|obsD|alphaRefN|alphaRefD|empiricalBlocks|empiricalBlockCapacities)\b", code), module
+    assert not re.search(r"^import .*Validation", code, flags=re.M), module
+print("PASS: Matter/M03 source guard")

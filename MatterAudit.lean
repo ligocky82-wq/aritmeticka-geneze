@@ -1,4 +1,4 @@
-import Matter
+import MatterM03
 import Lean.Util.CollectAxioms
 
 open Lean
@@ -7,10 +7,12 @@ set_option maxHeartbeats 0
 -- Audit every safe definition/theorem in Matter (not a selected sample).
 run_cmd do
   let env ← getEnv
-  let some idx := env.getModuleIdx? `Matter | throwError "Matter module missing"
+  let modules := #[`Matter, `MatterM03]
+  let indices := modules.filterMap (fun m => env.getModuleIdx? m)
+  unless indices.size == modules.size do throwError "Matter module missing"
   let mut roots : Array Name := #[]
   for (n, info) in env.constants do
-    if (env.getModuleIdxFor? n).any (fun i => i == idx) then
+    if (env.getModuleIdxFor? n).any (fun i => indices.contains i) then
       match info with
       | .thmInfo _ => roots := roots.push n
       | .defnInfo _ | .opaqueInfo _ | .inductInfo _ | .ctorInfo _ | .recInfo _ =>
@@ -31,7 +33,7 @@ run_cmd do
     unless [`propext, `Quot.sound, `Classical.choice].contains n do
       throwError m!"Unexpected axiom: {n}"
   let required : List Name :=
-    [`TASA.GenezeII.Phase.p, `TASA.GenezeII.Phase.q,
+    [`TASA.GenesisRoot.step, `TASA.GenezeII.Phase.p, `TASA.GenezeII.Phase.q,
      `TASA.GenezeII.Phase.readFour, `TASA.GenezeII.Spectrum.fresh_iff_coprime,
      `TASA.GenezeII.Unified.native_address_birth, `TASA.GenezeII.Unified.natural_crt60]
   for n in required do
