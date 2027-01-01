@@ -1,4 +1,4 @@
-import MatterM03
+import MatterM05
 import Lean.Util.CollectAxioms
 
 open Lean
@@ -7,7 +7,7 @@ set_option maxHeartbeats 0
 -- Audit every safe definition/theorem in Matter (not a selected sample).
 run_cmd do
   let env ← getEnv
-  let modules := #[`Matter, `MatterM03]
+  let modules := #[`Matter, `MatterM03, `MatterM05]
   let indices := modules.filterMap (fun m => env.getModuleIdx? m)
   unless indices.size == modules.size do throwError "Matter module missing"
   let mut roots : Array Name := #[]
@@ -35,7 +35,8 @@ run_cmd do
   let required : List Name :=
     [`TASA.GenesisRoot.step, `TASA.GenezeII.Phase.p, `TASA.GenezeII.Phase.q,
      `TASA.GenezeII.Phase.readFour, `TASA.GenezeII.Spectrum.fresh_iff_coprime,
-     `TASA.GenezeII.Unified.native_address_birth, `TASA.GenezeII.Unified.natural_crt60]
+     `TASA.GenezeII.Unified.native_address_birth, `TASA.GenezeII.Unified.natural_crt60,
+     `TASA.gram6, `UDG.Chapter06.Dphase_action]
   for n in required do
     unless st.visited.contains n do
       throwError m!"Missing direct Geneze II bridge in audited closure: {n}"

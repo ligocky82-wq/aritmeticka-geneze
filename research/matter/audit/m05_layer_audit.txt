@@ -1,0 +1,15 @@
+Reference within arithmetic horizon: 3383
+Registry overlap: 2635
+Reference rows outside current registry: 748
+Outside current registry by nearest displacement: [(4, 299), (5, 208), (6, 131), (7, 77), (8, 30), (9, 2), (10, 1)]
+Layer distance | outside registry total | reference rows | not in snapshot
+4 1016 299 717
+5 992 208 784
+6 971 131 840
+7 948 77 871
+8 919 30 889
+9 892 2 890
+10 863 1 862
+historical reference example Sn-100 Z,A (50, 100) distance,J,seed (7, 81920, 43)
+historical reference example U-240 Z,A (92, 240) distance,J,seed (4, 16384, 96)
+No acceptance rule changed; all previously frozen candidates unchanged.

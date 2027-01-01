@@ -1,0 +1,14 @@
+Signed phase displacements: 361201 exact identities
+Centered actual Gram, whole-cycle displacements: 163959 exact identities
+Exact set equality without radius input: F 5226 C 2029 consolidated 5660
+length 0 overlap 0 mass excess 0 Dphase (0, 0, 0)
+length 1 overlap 0 mass excess 0 Dphase (0, 1, -1)
+length 2 overlap 0 mass excess 0 Dphase (1, 0, -1)
+length 3 overlap 0 mass excess 0 Dphase (0, 0, 0)
+length 4 overlap 16384 mass excess 98304 Dphase (0, 1, -1)
+length 5 overlap 32768 mass excess 196608 Dphase (1, 0, -1)
+length 6 overlap 49152 mass excess 294912 Dphase (0, 0, 0)
+length 7 overlap 81920 mass excess 491520 Dphase (0, 1, -1)
+length 8 overlap 114688 mass excess 688128 Dphase (1, 0, -1)
+length 9 overlap 147456 mass excess 884736 Dphase (0, 0, 0)
+PASS: native integer Gram identities; no physical input

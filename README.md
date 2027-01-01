@@ -8,7 +8,7 @@ Jednotná diskrétní konstrukce od slov 0 a 1 přes aritmetickou genezi, prvoč
 ## Rozšíření: Aritmetická geneze hmoty (pracovní větev)
 
 - [Koncepce formálního rozšíření](docs/matter/CONCEPT.md) · [registr mezioborových mostů](docs/matter/BRIDGES.tsv) · [konsolidační revize 1. 1. 2027](docs/matter/REVISION-2027-01-01.md).
-- [M00: společný adresní a modulární zákon](docs/matter/M00.md) · [M03: redukce generátoru slov a výběrového intervalu](docs/matter/M03.md) · [Lean M03](MatterM03.lean) · [Lean adresní a fázový most](Matter.lean) · [audit závislostí](MatterAudit.lean).
+- [M00: společný adresní a modulární zákon](docs/matter/M00.md) · [M03: redukce generátoru slov a výběrového intervalu](docs/matter/M03.md) · [Lean M03](MatterM03.lean) · [M05: Gramův překryv a první průchod](docs/matter/M05.md) · [Lean M05](MatterM05.lean) · [Lean adresní a fázový most](Matter.lean) · [audit závislostí](MatterAudit.lean).
 - [Výpočetní registr adres](research/matter/core/native_addresses.csv) · [registr kandidátů a predikcí](research/matter/audit/candidates.csv). Historický snapshot a stav aktuálního ověření jsou evidovány odděleně od konstrukce.
 
 ## Dokumentace a kompletní důkazový korpus

@@ -264,7 +264,8 @@ theorem full_birth (v : Address) (hr : R v ≠ 0) :
     omega
   have hcast : ((residue v).toNat : ℤ) = residue v := Int.toNat_of_nonneg hh.1
   have ha : (residue v).natAbs = (residue v).toNat := by
-    simpa using (congrArg Int.natAbs hcast).symm
+    change (residue v).natAbs = (Int.ofNat (residue v).toNat).natAbs
+    rw [hcast]
   rw [TASA.GenezeII.Unified.native_address_birth _ _ hr' hj,
     TASA.GenezeII.Spectrum.fresh_iff_coprime _ _ hr' hj]
   change Nat.gcd (R v).natAbs (residue v).toNat = 1 ↔

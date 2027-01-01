@@ -1,0 +1,188 @@
+import MatterM03
+import AritmetickaGeneze.Book
+
+/-!
+M05: the Gram self-overlap of a monotone isobaric phase displacement.
+The zero is an exact geometric first-traversal criterion. It is not
+an imposed bound on the number of nucleons or an energy calibration.
+-/
+namespace UDG.Matter.M05
+attribute [-instance] Int.instNormedCommRing
+
+-- Pair the two oriented walls of each plane from the original Root matrix.
+def wall0 (i : Fin 3) : Fin 6 := ⟨2*i.val, by have h := i.isLt; omega⟩
+def wall1 (i : Fin 3) : Fin 6 := ⟨2*i.val+1, by have h := i.isLt; omega⟩
+def pairedGram (i j : Fin 3) : ℤ :=
+  TASA.gram6 (wall0 i) (wall0 j) + TASA.gram6 (wall0 i) (wall1 j) +
+  TASA.gram6 (wall1 i) (wall0 j) + TASA.gram6 (wall1 i) (wall1 j)
+
+def diag : ℤ := pairedGram 0 0
+def off : ℤ := pairedGram 0 1
+def gap : ℤ := diag-off
+
+theorem paired_gram_all : ∀ i j : Fin 3,
+    pairedGram i j = if i=j then 18432 else 10240 := by decide
+theorem diag_value : diag=18432 := by decide
+theorem off_value : off=10240 := by decide
+theorem gap_value : gap=8192 := by decide
+
+def planeForm (x y z : ℤ) : ℤ :=
+  diag*(x*x+y*y+z*z)+2*off*(x*y+y*z+z*x)
+
+theorem plane_form_split (x y z : ℤ) :
+    planeForm x y z = off*(x+y+z)^2+gap*(x*x+y*y+z*z) := by
+  unfold planeForm gap
+  ring
+
+-- The old canonical occupation, up to a fixed permutation of planes.
+-- s is the start of the walk, t its nonnegative length.
+def visits (s t i : ℤ) : ℤ := (s+t+i)/3-(s+i)/3
+
+theorem visit_sum (s t : ℤ) :
+    visits s t 0+visits s t 1+visits s t 2=t := by
+  unfold visits
+  omega
+
+theorem visit_nonneg (s t i : ℤ) (ht : 0≤t) : 0≤visits s t i := by
+  unfold visits
+  omega
+
+theorem visit_at_most_one (s t : ℤ) :
+    (visits s t 0≤1 ∧ visits s t 1≤1 ∧ visits s t 2≤1) ↔ t≤3 := by
+  unfold visits
+  omega
+
+theorem visit_next_pass (s t i : ℤ) :
+    visits s (t+3) i=visits s t i+1 := by
+  unfold visits
+  omega
+
+-- Subtract the collective mode and the sum of individual self-terms.
+-- What remains is twice the Gram gap times the number of repeated
+-- unordered visits to the same plane.
+def overlap (x y z : ℤ) : ℤ :=
+  planeForm x y z-off*(x+y+z)^2-gap*(x+y+z)
+
+theorem overlap_split (x y z : ℤ) :
+    overlap x y z=8192*(x*(x-1)+y*(y-1)+z*(z-1)) := by
+  rw [overlap,plane_form_split,gap_value]
+  ring
+
+theorem self_nonneg (x : ℤ) (hx : 0≤x) : 0≤x*(x-1) := by
+  by_cases h : x=0
+  · simp [h]
+  · exact mul_nonneg hx (by omega)
+
+theorem self_zero (x : ℤ) (hx : 0≤x) : x*(x-1)=0 ↔ x≤1 := by
+  rw [mul_eq_zero]
+  omega
+
+theorem overlap_nonneg (x y z : ℤ) (hx : 0≤x) (hy : 0≤y) (hz : 0≤z) :
+    0≤overlap x y z := by
+  rw [overlap_split]
+  have h1 := self_nonneg x hx
+  have h2 := self_nonneg y hy
+  have h3 := self_nonneg z hz
+  omega
+
+theorem overlap_zero (x y z : ℤ) (hx : 0≤x) (hy : 0≤y) (hz : 0≤z) :
+    overlap x y z=0 ↔ x≤1 ∧ y≤1 ∧ z≤1 := by
+  rw [overlap_split, ← self_zero x hx, ← self_zero y hy, ← self_zero z hz]
+  have h1 := self_nonneg x hx
+  have h2 := self_nonneg y hy
+  have h3 := self_nonneg z hz
+  omega
+
+def walkOverlap (s t : ℤ) : ℤ :=
+  overlap (visits s t 0) (visits s t 1) (visits s t 2)
+
+theorem walk_overlap_zero (s t : ℤ) (ht : 0≤t) :
+    walkOverlap s t=0 ↔ t≤3 := by
+  unfold walkOverlap
+  rw [overlap_zero _ _ _ (visit_nonneg s t 0 ht) (visit_nonneg s t 1 ht)
+    (visit_nonneg s t 2 ht)]
+  exact visit_at_most_one s t
+
+theorem walk_overlap_strict (s t : ℤ) (ht : 3<t) : 0<walkOverlap s t := by
+  have h := overlap_nonneg (visits s t 0) (visits s t 1) (visits s t 2)
+    (visit_nonneg s t 0 (by omega)) (visit_nonneg s t 1 (by omega))
+    (visit_nonneg s t 2 (by omega))
+  change 0≤walkOverlap s t at h
+  have hn : walkOverlap s t≠0 := by
+    intro he
+    have := (walk_overlap_zero s t (by omega)).mp he
+    omega
+  omega
+
+theorem walk_overlap_cycle (s t : ℤ) :
+    walkOverlap s (t+3)-walkOverlap s t=16384*t := by
+  simp only [walkOverlap,visit_next_pass,overlap_split]
+  have h := visit_sum s t
+  calc
+    _ = 16384*(visits s t 0+visits s t 1+visits s t 2) := by ring
+    _ = _ := by rw [h]
+
+-- Both directions use the same magnitude of visits (backward starts at s+d).
+def signedOverlap (s d : ℤ) : ℤ :=
+  if 0≤d then walkOverlap s d else walkOverlap (s+d) (-d)
+
+theorem signed_overlap_zero (s d : ℤ) :
+    signedOverlap s d=0 ↔ -3≤d ∧ d≤3 := by
+  unfold signedOverlap
+  split
+  · rename_i h
+    rw [walk_overlap_zero s d h]
+    omega
+  · rename_i h
+    rw [walk_overlap_zero (s+d) (-d) (by omega)]
+    omega
+
+theorem same_first_traversal (s d : ℤ) :
+    signedOverlap s d=0 ↔ UDG.Matter.M03.oneTraversal s d := by
+  rw [signed_overlap_zero,UDG.Matter.M03.one_traversal_iff]
+
+-- Dphase sees the relative mode and annihilates each completed uniform
+-- cycle. The Gram overlap distinguishes cycles that Dphase alone cannot.
+theorem dphase_cycle (s t : ℤ) :
+    UDG.Chapter06.Dphase.mulVec ![visits s (t+3) 0,visits s (t+3) 1,visits s (t+3) 2] =
+    UDG.Chapter06.Dphase.mulVec ![visits s t 0,visits s t 1,visits s t 2] := by
+  rw [UDG.Chapter06.Dphase_action,UDG.Chapter06.Dphase_action]
+  simp only [visit_next_pass]
+  have h0 : -(visits s t 1+1)+(visits s t 2+1) =
+      -visits s t 1+visits s t 2 := by omega
+  have h1 : visits s t 0+1-(visits s t 2+1) =
+      visits s t 0-visits s t 2 := by omega
+  have h2 : -(visits s t 0+1)+(visits s t 1+1) =
+      -visits s t 0+visits s t 1 := by omega
+  rw [h0,h1,h2]
+
+-- Polarized displacement norm of the historical mass diagnostic:
+-- three lifts of each species' plane form plus its existing 96 cross-term.
+def massDisplacement (x y z : ℤ) : ℤ :=
+  3*(planeForm x y z + planeForm (-x) (-y) (-z))+
+  96*(x+y+z)^2
+
+theorem mass_displacement_split (x y z : ℤ) :
+    massDisplacement x y z =
+      61536*(x+y+z)^2+49152*(x+y+z)+6*overlap x y z := by
+  simp only [massDisplacement,overlap,plane_form_split,off_value,gap_value]
+  ring
+
+theorem first_pass_mass_form (s t : ℤ) (ht : 0≤t) :
+    massDisplacement (visits s t 0) (visits s t 1) (visits s t 2) =
+      61536*t^2+49152*t ↔ t≤3 := by
+  rw [mass_displacement_split,visit_sum]
+  change 61536*t^2+49152*t+6*walkOverlap s t=61536*t^2+49152*t ↔ t≤3
+  rw [← walk_overlap_zero s t ht]
+  omega
+
+-- For the rooted center this selects exactly the existing R-strip,
+-- without selecting a numerical radius separately.
+theorem rooted_overlap_strip (z a : ℤ) :
+    signedOverlap (UDG.Matter.M03.rootedCenter a)
+      (z-UDG.Matter.M03.rootedCenter a)=0 ↔
+      -19≤5*z-2*a ∧ 5*z-2*a≤15 := by
+  rw [same_first_traversal]
+  exact UDG.Matter.M03.one_traversal_strip z a
+
+end UDG.Matter.M05
