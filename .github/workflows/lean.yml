@@ -13,21 +13,51 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y elan
       - run: elan toolchain install "$(cat lean-toolchain)"
       - run: lake exe cache get
+      # Cache local compilation only on push. Manual dispatch stays a clean build.
+      # lake build still checks source/dependency traces; audit always runs anew.
+      - name: Restore pinned-source Lean build
+        continue-on-error: true
+        if: github.event_name == 'push'
+        id: lean-build-cache
+        uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684
+        with:
+          path: .lake/build
+          key: lean-build-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'AritmetickaGeneze.lean', 'AritmetickaGeneze/**/*.lean') }}-${{ github.sha }}
+          restore-keys: |
+            lean-build-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'AritmetickaGeneze.lean', 'AritmetickaGeneze/**/*.lean') }}-
       - run: lake build
+      - name: Save compiled Lean build
+        continue-on-error: true
+        if: github.event_name == 'push' && steps.lean-build-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@5a3ec84eff668545956fd18022155c47e93e2684
+        with:
+          path: .lake/build
+          key: ${{ steps.lean-build-cache.outputs.cache-primary-key }}
       - run: lake env lean AritmetickaGeneze.lean
       - run: lake env lean Audit.lean
       - run: lake env lean MatterAudit.lean
-      - run: python3 research/matter/check_matter.py
-      - run: python3 research/matter/core/verify_m00.py
-      - run: python3 research/matter/core/verify_reduction.py
-      - run: python3 research/matter/core/verify_m03.py
-      - run: python3 research/matter/core/verify_m05.py
-      - run: python3 research/matter/core/verify_m05_binding.py
-      - run: python3 research/matter/audit/audit_m05.py
-      - run: python3 research/matter/audit/build_registry.py
-      - run: git diff --exit-code -- research/matter/core/native_addresses.csv research/matter/audit/candidates.csv
-      - run: python3 research/matter/audit/build_registry.py --minimal
-      - run: git diff --exit-code -- research/matter/core/native_addresses.csv research/matter/audit/candidates.csv
+      - if: ${{ !cancelled() }}
+        run: python3 research/matter/check_matter.py
+      - if: ${{ !cancelled() }}
+        run: python3 research/matter/core/verify_m00.py
+      - if: ${{ !cancelled() }}
+        run: python3 research/matter/core/verify_reduction.py
+      - if: ${{ !cancelled() }}
+        run: python3 research/matter/core/verify_m03.py
+      - if: ${{ !cancelled() }}
+        run: python3 research/matter/core/verify_m05.py
+      - if: ${{ !cancelled() }}
+        run: python3 research/matter/core/verify_m05_binding.py
+      - if: ${{ !cancelled() }}
+        run: python3 research/matter/audit/audit_m05.py
+      - if: ${{ !cancelled() }}
+        run: python3 research/matter/audit/build_registry.py
+      - if: ${{ !cancelled() }}
+        run: git diff --exit-code -- research/matter/core/native_addresses.csv research/matter/audit/candidates.csv
+      - if: ${{ !cancelled() }}
+        run: python3 research/matter/audit/build_registry.py --minimal
+      - if: ${{ !cancelled() }}
+        run: git diff --exit-code -- research/matter/core/native_addresses.csv research/matter/audit/candidates.csv
       - if: always()
         run: lake env lean Validation.lean
       - if: always()

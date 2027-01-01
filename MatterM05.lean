@@ -141,12 +141,21 @@ theorem same_first_traversal (s d : ℤ) :
     signedOverlap s d=0 ↔ UDG.Matter.M03.oneTraversal s d := by
   rw [signed_overlap_zero,UDG.Matter.M03.one_traversal_iff]
 
+-- Re-derive the integer action of the *same* Book operator from its
+-- explicit finite matrix, in the local instance environment. This avoids
+-- importing a previously elaborated generic proof into the native closure.
+theorem dphase_action_native (a b c : ℤ) :
+    UDG.Chapter06.Dphase.mulVec ![a,b,c] = ![-b+c,a-c,-a+b] := by
+  rw [UDG.Chapter06.Dphase_matches_geometry, UDG.Chapter05.Dgeom_explicit]
+  ext i
+  fin_cases i <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three]; ring
+
 -- Dphase sees the relative mode and annihilates each completed uniform
 -- cycle. The Gram overlap distinguishes cycles that Dphase alone cannot.
 theorem dphase_cycle (s t : ℤ) :
     UDG.Chapter06.Dphase.mulVec ![visits s (t+3) 0,visits s (t+3) 1,visits s (t+3) 2] =
     UDG.Chapter06.Dphase.mulVec ![visits s t 0,visits s t 1,visits s t 2] := by
-  rw [UDG.Chapter06.Dphase_action,UDG.Chapter06.Dphase_action]
+  rw [dphase_action_native,dphase_action_native]
   simp only [visit_next_pass]
   have h0 : -(visits s t 1+1)+(visits s t 2+1) =
       -visits s t 1+visits s t 2 := by omega
