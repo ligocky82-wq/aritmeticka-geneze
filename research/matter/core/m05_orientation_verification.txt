@@ -1,0 +1,9 @@
+Signed six-slot occupations: 15625
+Canonical state checks including mirrors: 43659
+Nonzero fixed-plane swap defect: 9604
+Canonical mirror difference: zero on every state
+G paired block H: [[18432, 10240, 10240], [10240, 18432, 10240], [10240, 10240, 18432]]
+G odd block K: [[1152, -320, -320], [-320, 1152, -320], [-320, -320, 1152]]
+G mixed block C: [[0, -768, 768], [768, 0, -768], [-768, 768, 0]] = 768 D3
+Residue table U^T D3 P: [[0, 0, 0], [0, 0, 1], [0, -1, 0]]
+PASS: original integer Gram block identity; no physical input

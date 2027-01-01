@@ -234,4 +234,31 @@ theorem compact_mass_change (z a d : ℤ) :
   unfold compactMass
   ring
 
+
+-- Retain the orientation differences discarded by pairing the two walls.
+def oddGram (i j : Fin 3) : ℤ :=
+  TASA.gram6 (wall0 i) (wall0 j) - TASA.gram6 (wall0 i) (wall1 j) -
+  TASA.gram6 (wall1 i) (wall0 j) + TASA.gram6 (wall1 i) (wall1 j)
+
+def mixedGram (i j : Fin 3) : ℤ :=
+  TASA.gram6 (wall0 i) (wall0 j) - TASA.gram6 (wall0 i) (wall1 j) +
+  TASA.gram6 (wall1 i) (wall0 j) - TASA.gram6 (wall1 i) (wall1 j)
+
+theorem odd_gram_all : ∀ i j : Fin 3,
+    oddGram i j = if i=j then 1152 else -320 := by decide
+
+-- Exact original difference operator, not a separately fitted matrix.
+theorem mixed_gram_Dphase : ∀ i j : Fin 3,
+    mixedGram i j = 768 * UDG.Chapter06.Dphase i j := by decide
+
+-- Integer pair polarization; applying this to all nine plane pairs gives
+-- the full six-orientation decomposition without introducing halves.
+theorem orientation_pair_polarization (a b c e p n p' n' : ℤ) :
+    4*(p*p'*a+p*n'*b+n*p'*c+n*n'*e) =
+      (p+n)*(p'+n')*(a+b+c+e)+
+      (p-n)*(p'-n')*(a-b-c+e)+
+      (p+n)*(p'-n')*(a-b+c-e)+
+      (p-n)*(p'+n')*(a+b-c-e) := by
+  ring
+
 end UDG.Matter.M05
