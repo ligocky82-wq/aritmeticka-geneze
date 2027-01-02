@@ -1,6 +1,6 @@
 # Aritmetická geneze hmoty – koncepce Lean
 
-**Autor výzkumu: Marek Ligocký · revize 1. 1. 2027**
+**Autor výzkumu: Marek Ligocký · revize 2. 1. 2027**
 
 Rozšíření existujícího repozitáře, nikoli nová soustava axiomů. Jeden kořen, hierarchie odvození a registr kandidátů. Nové větve se připojují k původním typům, definicím a větám a dokumentují společnou konstrukci, změnu notace nebo nový aspekt. Dosavadní vydání v0.1.0 zůstává nezměněno.
 
@@ -10,7 +10,7 @@ Rozšíření existujícího repozitáře, nikoli nová soustava axiomů. Jeden 
 - [Existující samostatná aritmetická geneze včetně fyzikálních odečtů](https://github.com/ligocky82-wq/aritmeticka-geneze/tree/dcba4689c2de42b1cced44184bc3838cd1081889), commit dcba4689c2de42b1cced44184bc3838cd1081889.
 - [Původ zdrojů](../../PROVENANCE.md) a původní deklarační index.
 - [Ishango](https://github.com/ligocky82-wq/ishango-pell): historická modulární větev; rekonstrukci skalárního návratu A oddělit od návratu celé Pellovy matice.
-- [BRIDGES.tsv](BRIDGES.tsv): 19 dohledaných párů zdrojové a lokální deklarace, včetně commitů, řádků a role. Rozšíření M00 přidává samostatné odkazy na Ishango a přesné podmínky návratu. Přímý odkaz na upstream a volání již integrované deklarace má přednost před druhou implementací. Původní jmenné prostory zůstávají z důvodu provenance, audit TASA není konstrukčním vstupem.
+- [BRIDGES.tsv](BRIDGES.tsv): dohledané páry zdrojových a lokálních deklarací, včetně commitů, řádků a role. Rozšíření M00 přidává samostatné odkazy na Ishango a přesné podmínky návratu. Přímý odkaz na upstream a volání již integrované deklarace má přednost před druhou implementací. Původní jmenné prostory zůstávají z důvodu provenance, audit TASA není konstrukčním vstupem.
 
 ## 2. Jedna hierarchie
 
@@ -33,20 +33,24 @@ aritmetická konstrukce -> zmrazený výstup -> samostatný empirický audit
 
 Žádná větev neimportuje empirický katalog nebo výstupy validační vrstvy. Dosavadní Mathlib 4.19.0 zůstává technickým důkazovým prostředím; nové konstrukční moduly nepřidávají matematický či měřený vstup z jiného aparátu. Požaduje se kontrola tranzitivních závislostí konkrétních deklarací. Standardní logické axiomy Lean (propext, Quot.sound, Classical.choice) evidovat; vlastní axiomy, nedokončené důkazy a empirické vstupy do konstrukce zakázat.
 
-## 3. Sekce a pořadí prací
+## 3. Uzávěrka současné etapy (rozhodnutí 2. 1. 2027)
 
-| Část | Obsah a zdroj | Příští výstup |
+Následující rozdělení odlišuje dokončení již doložených matematických odvození a registrů od následného rozšiřování fyzikálního výzkumu. Referenční certifikovaný stav je [a096cba](https://github.com/ligocky82-wq/aritmeticka-geneze/tree/a096cba639f395ddbee1fa86b0859a9aaec7b256), [běh 53266365904](https://github.com/ligocky82-wq/aritmeticka-geneze/actions/runs/53266365904): 114 nových vět, 331 auditovaných deklarací, žádná zakázaná závislost. Aktuální výsledky M00, M01, M02, M04 a M05 se zachovají v rozsahu jejich doložených odvození.
+
+| Část | Uzavřený či uložený rozsah | Úkol v této etapě |
 |---|---|---|
-| M00 Společný most | Root, X/Y/Z, Geneze II; adresní inverze, fáze, primitivita, moduly | Matter.lean, BRIDGES.tsv, MatterAudit.lean. Doplněn návrh univerzálních důkazů minimality periody, zdvihu i pro R<0, R=0, úplné primitivity a přenosu fáze; viz [M00](M00.md). Přijímací běh Lean a tranzitivního auditu je další krok. |
-| M01 Částice a konstanty | Stávající GeometricClosure, MassRatio, ResidualTransfer; 14712=14688+24, alfa, poměr m_e/m_p | Důkaz algebraické redukce H; odvodit jedinečný výběr pěti odečtů a projekce, orientační rozdíl neutronu, mion. |
-| M02 Atom a elektronový obal | Book Chapter14/15, h(Z), 2n² | Odvození obsazení, valence a ionizace ze stavů místo empirického seznamu bloků; geometrický identifikátor nezaměňovat s výběrem existence. |
-| M03 Nuklidový registr | Slova, všech šest pořadí obrazů, F/C/X, redukce na interval R | Viz [M03](M03.md): obecný kombinatorický argument 6→2→1 podle konjugace, reverze a celočíselných prefixů; první průchod tří rovin přesně vymezuje interval. Lean lemmata připravena, úplný jazykový důkaz ještě převést do Lean. [M05](M05.md) odvozuje první průchod jako nulový Gramův samopřekryv; vyšší zdvihy mají kladný příspěvek. |
-| M04 Rodiny nuklidů | Geneze II: birth, phase, inheritance, finite_asymmetry; společná adresace | Izobary A, izotopy Z, izotony N, izomery s dodatkovým stavem; přesná korespondence operátorů a metrik pater; srovnat skutečně měřené počty odděleně. |
-| M05 Hmotnosti, vazby, rozpady | Kniha II/III; Gram, D3, beta, parita | [M05](M05.md): přesný Gramův samopřekryv a rozdílová norma. Odvodit přesný převod geometrie na hmotnost/energii a nesymetrický člen; příklad Si, Mo; odvodit neutronovou relativní hmotnost, testovat na nezávislých izobarách. |
-| M06 Krystaly a materiály | Dvě simultánní nuly readFour, D3 a původní symetrické transporty | Odvodit obsazení/bázi, pak amplitudu a vyhasínání. FCC Ag a diamant Si jako referenční geometrie, dále předem určené testy. |
-| M07 Kandidáti a predikce | Stabilní ID a čas zmrazení, průsečíky nezávislých či souvisejících konstrukčních cest | Oddělit prokazatelně nové prospektivní předpovědi od kandidátních adres a retrospektivních shod; předem uvést testovatelnou veličinu. |
+| M00 Společný most | Adresní inverze, fáze, primitivita, úplný modulární návrat; [50 Lean vět](../../Matter.lean) | Uzavřeno. |
+| M01 Částice a konstanty | Certifikované racionální odečty jemné struktury, poměru m_e/m_p, geometrické váhy a obousměrný reziduální vztah již v původním korpusu | Rozšiřování modelu, další částice a jednoznačnost projekcí jsou následný výzkum. |
+| M02 Atom a elektronový obal | Atomová adresace a kapacitní identita 2n² v původním Book.lean | Další fyzikální odvození valence, pořadí zaplňování a ionizace patří až do následné etapy. |
+| M03 Nuklidový registr | [24 Lean vět](../../MatterM03.lean), přesná konečná reprodukce, obecný kombinatorický argument v M03.md | Dokončit formální složení již napsaného důkazu rovnosti četnostních obrazů šesti substitucí a jedné S. Zkontrolovat zachování F/C/X a kandidátního registru. |
+| M04 Rodiny nuklidů | Již prokázaný izobarický a meziizobarický transport, polarita a primitivita jsou v M00 | Zachovat; další rozvoj izotopů, izotonů a izomerů patří do následné etapy. |
+| M05 Hmotnostní geometrie | [40 Lean vět](../../MatterM05.lean): Gram, první průchod, polarizace, D3, orientační a časová struktura; doklady v M05.md | Zachovat certifikovaný rozsah; skutečné jaderné hmotnosti, stabilita a další fyzikální výzkum nejsou přijímací podmínkou této etapy. |
+| M06 Krystaly a materiály | Dříve výpočetně doložené systémy nul a výběrové podmínky FCC a diamantové báze, stávající readFour a Dphase | Formalizovat pouze stávající celočíselné identity a podmínky vyhasnutí pro dané báze; ověřit Lean a audit. Nepřidávat nový model fyzikálního výběru mřížky konkrétní látky. |
+| M07 Kandidáti a predikce | Registrované aritmetické adresy, kandidátní ID, původ pravidla, referenční snapshot a existující externí štítky | [Zmrazení registru M07](M07.md) s kontrolními součty a reprodukcí; při uzavření M03/M06 znovu potvrdit nezměněný výstup. Nový průzkum a test fyzikální existence kandidátů je samostatný výzkum. |
 
-M00 a M03 mají přednost; M04 využívá tutéž adresu. M01 a M05 řeší hmotnostní měřítko a stabilitu. M02 a M06 postupují ze zredukovaných předchozích částí. M07 se průběžně doplňuje bez zásahu do generátoru.
+**Pořadí práce:** M03 → M06 → závěrečná reprodukční kontrola M07. Po jejich uzavření připravit společnou certifikovanou etapu, aniž by její uzávěrka vyžadovala rozšíření M01, M02, M04 nebo M05. Tyto sekce nejsou znovu otevírány kvůli novým hypotézám. M07 je již evidenčně zmrazen, aby se při dokončování M03 neměnil historický výstup.
+
+Pro M06 se omezuje rozsah na doložené identity: dvojice nulových kanálů readFour, rovinný rozdílový operátor a výběrové podmínky faktorů FCC a diamantové báze. Vstupem jsou dané geometrické báze. Nové odvození typu mřížky, fyzikálního obsazení nebo energetického měřítka je jiné výzkumné zadání.
 
 ## 4. Jak evidovat každou shodu
 
