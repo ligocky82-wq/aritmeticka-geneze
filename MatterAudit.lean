@@ -1,4 +1,4 @@
-import MatterM05
+import MatterM06
 import Lean.Util.CollectAxioms
 
 open Lean
@@ -22,7 +22,7 @@ def matterAuditEdges (env : Environment) (c : Name) : Array Name :=
 -- Audit every safe definition/theorem in Matter (not a selected sample).
 run_cmd do
   let env ← getEnv
-  let modules := #[`Matter, `MatterM03, `MatterM05]
+  let modules := #[`Matter, `MatterM03, `MatterM05, `MatterM06]
   let indices := modules.filterMap (fun m => env.getModuleIdx? m)
   unless indices.size == modules.size do throwError "Matter module missing"
   let mut roots : Array Name := #[]
@@ -89,7 +89,7 @@ run_cmd do
     [`TASA.GenesisRoot.step, `TASA.GenezeII.Phase.p, `TASA.GenezeII.Phase.q,
      `TASA.GenezeII.Phase.readFour, `TASA.GenezeII.Spectrum.fresh_iff_coprime,
      `TASA.GenezeII.Unified.native_address_birth, `TASA.GenezeII.Unified.natural_crt60,
-     `TASA.gram6, `UDG.Chapter06.Dphase]
+     `TASA.gram6, `UDG.Chapter06.Dphase, `UDG.Chapter06.F]
   for n in required do
     unless st.visited.contains n do
       throwError m!"Missing direct Geneze II bridge in audited closure: {n}"

@@ -1,6 +1,6 @@
 name = "aritmetickaGeneze"
 version = "0.1.0"
-defaultTargets = ["AritmetickaGeneze", "Matter", "MatterM03", "MatterM05"]
+defaultTargets = ["AritmetickaGeneze", "Matter", "MatterM03", "MatterM05", "MatterM06"]
 
 [[require]]
 name = "mathlib"
@@ -20,3 +20,6 @@ name = "MatterM03"
 
 [[lean_lib]]
 name = "MatterM05"
+
+[[lean_lib]]
+name = "MatterM06"

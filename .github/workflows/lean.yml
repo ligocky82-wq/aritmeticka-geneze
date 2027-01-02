@@ -53,6 +53,8 @@ jobs:
       - if: ${{ !cancelled() }}
         run: python3 research/matter/core/verify_m05_clock.py
       - if: ${{ !cancelled() }}
+        run: python3 research/matter/core/verify_m06.py
+      - if: ${{ !cancelled() }}
         run: python3 research/matter/audit/audit_m05.py
       - if: ${{ !cancelled() }}
         run: python3 research/matter/audit/build_registry.py
