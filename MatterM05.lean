@@ -261,4 +261,104 @@ theorem orientation_pair_polarization (a b c e p n p' n' : ℤ) :
       (p-n)*(p'+n')*(a+b-c-e) := by
   ring
 
+
+-- Diagnostic lift of the old beta-III filling order xy,zx,yz by the
+-- actual Pell polarity. A choice of the initial oriented wall is retained.
+theorem clock_root_sign (n : ℕ) :
+    TASA.GenezeII.Polarization.norm n = if n%2=0 then 1 else -1 := by
+  by_cases h : n%2=0
+  · rw [if_pos h]
+    have hn : n=2*(n/2) := by omega
+    exact (congrArg TASA.GenezeII.Polarization.norm hn).trans
+      (TASA.GenezeII.Polarization.norm_even (n/2))
+  · rw [if_neg h]
+    have hn : n=2*(n/2)+1 := by omega
+    exact (congrArg TASA.GenezeII.Polarization.norm hn).trans
+      (TASA.GenezeII.Polarization.norm_odd (n/2))
+
+def clockPlane (n : ℕ) : Fin 3 :=
+  if n%3=0 then 0 else if n%3=1 then 2 else 1
+
+def clockWall (n : ℕ) : Fin 6 :=
+  ⟨2*(clockPlane n).val+n%2, by have h := (clockPlane n).isLt; omega⟩
+
+theorem clock_wall_return (n : ℕ) : clockWall (n+6)=clockWall n := by
+  have h3 : (n+6)%3=n%3 := by omega
+  have h2 : (n+6)%2=n%2 := by omega
+  apply Fin.ext
+  change 2*(clockPlane (n+6)).val+(n+6)%2 = 2*(clockPlane n).val+n%2
+  simp only [clockPlane,h3,h2]
+
+theorem clock_wall_polarity (n : ℕ) :
+    TASA.GenezeII.Polarization.norm n =
+      if (clockWall n).val%2=0 then 1 else -1 := by
+  have h : (clockWall n).val%2=n%2 := by
+    change (2*(clockPlane n).val+n%2)%2=n%2
+    omega
+  rw [h,clock_root_sign]
+
+def clockBump (s l : ℕ) : ℤ :=
+  if s%2=1 ∧ (l%6=2 ∨ l%6=4) then 1 else 0
+
+def clockTail (s r : Fin 6) : ℤ :=
+  (List.range r.val).foldl (fun total i =>
+    (List.range r.val).foldl (fun acc j =>
+      acc+TASA.gram6 (clockWall (s.val+i)) (clockWall (s.val+j))) total) 0
+
+def clockTailBase (r : Fin 6) : ℤ := ![0,4896,14304,30208,53216,82720] r
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 10000 in
+theorem clock_tail_energy : ∀ s r : Fin 6,
+    clockTail s r = clockTailBase r+1536*clockBump s.val r.val := by decide
+
+-- A complete six-tick block occupies each wall once. The compact norm
+-- uses the original row sum of G6 and the finitely checked tail.
+def clockBlockBase (l : ℕ) : ℤ :=
+  116736*((l/6 : ℕ) : ℤ)^2+38912*((l/6 : ℕ) : ℤ)*((l%6 : ℕ) : ℤ)+
+    clockTailBase ⟨l%6, Nat.mod_lt _ (by decide)⟩
+
+def clockBlockNorm (s l : ℕ) : ℤ :=
+  clockBlockBase l+1536*clockBump s l
+
+-- Single pooled lane of the older two-shift diagnostic, with one
+-- orientation selected on each visit (not the paired-wall norm).
+def clockState (z n : ℕ) : ℤ :=
+  3*(clockBlockNorm 0 z+clockBlockNorm z n)+
+    24*((z : ℤ)^2+(n : ℤ)^2+(z : ℤ)*(n : ℤ))
+
+theorem clock_zero_bump (l : ℕ) : clockBump 0 l=0 := by simp [clockBump]
+
+theorem clock_mirror_delta (z n : ℕ) :
+    clockState z n-clockState n z=4608*(clockBump z n-clockBump n z) := by
+  simp only [clockState,clockBlockNorm,clock_zero_bump]
+  ring
+
+theorem clock_bump_values (s l : ℕ) : clockBump s l=0 ∨ clockBump s l=1 := by
+  unfold clockBump
+  split <;> simp
+
+theorem clock_mirror_values (z n : ℕ) :
+    clockState z n-clockState n z = -4608 ∨
+    clockState z n-clockState n z = 0 ∨
+    clockState z n-clockState n z = 4608 := by
+  rw [clock_mirror_delta]
+  have h1 := clock_bump_values z n
+  have h2 := clock_bump_values n z
+  omega
+
+theorem clock_mirror_even (z n : ℕ) (h : (z+n)%2=0) :
+    clockState z n=clockState n z := by
+  have h1 : ¬ (z%2=1 ∧ (n%6=2 ∨ n%6=4)) := by omega
+  have h2 : ¬ (n%2=1 ∧ (z%6=2 ∨ z%6=4)) := by omega
+  have he := clock_mirror_delta z n
+  simp [clockBump,h1,h2] at he
+  omega
+
+-- Keeping the four time lanes separately makes the three orientations
+-- in each lane equiangular in the Gram readout (same off-diagonal).
+theorem clock_lane_gram : ∀ l : Fin 4, ∀ i j : Fin 3,
+    TASA.gram6 (clockWall (l.val+4*i.val)) (clockWall (l.val+4*j.val)) =
+      if i=j then 4896 else 2480 := by decide
+
 end UDG.Matter.M05

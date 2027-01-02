@@ -1,0 +1,9 @@
+Contiguous blocks: 3540
+Even-start tail: [0, 4896, 14304, 30208, 53216, 82720]
+Odd-start tail: [0, 4896, 15840, 30208, 54752, 82720]
+Canonical state/mirror assignments: 43659
+Mirror defects: {-4608: 7203, 0: 29253, 4608: 7203}
+All even-A mirrors equal; odd-A split only for the even population mod 6 in {2,4}
+Reversing the initial orientation reverses the signed defect, not its magnitude
+Four-phase lane mirror checks: 43659 all equal
+PASS: original Pell polarity, full 12x12 event norm, exact mirror law
