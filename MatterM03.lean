@@ -355,7 +355,7 @@ def Mechanical (w : Word) (s : ℤ) : Prop :=
       ((k : ℤ)*(prefixA w w.length : ℤ)+s)/(w.length : ℤ)
 
 theorem mechanical_seed (x : Bool) : Mechanical [x] 0 := by
-  refine ⟨by decide, by decide, by decide, ?_⟩
+  refine ⟨by simp, by omega, by simp, ?_⟩
   intro k hk
   have h : k = 0 ∨ k = 1 := by simp at hk; omega
   rcases h with h | h <;> subst k <;> cases x <;> decide
@@ -425,5 +425,173 @@ theorem mechanical_iter_G (x : Bool) (n : ℕ) :
   induction n with
   | zero => exact mechanical_seed x
   | succ n ih => exact mechanical_gWord _ _ ih
+
+-- Finite sums over integer positions. The cyclic mean and neighboring
+-- count bound are derived by induction, with no imported averaging law.
+def intervalSum (f : ℕ → ℤ) (i : ℕ) : ℕ → ℤ
+  | 0 => 0
+  | n+1 => intervalSum f i n + f (i+n)
+
+theorem interval_sum_shift (f : ℕ → ℤ) (i n : ℕ) :
+    intervalSum f (i+1) n - intervalSum f i n = f (i+n)-f i := by
+  induction n with
+  | zero => simp [intervalSum]
+  | succ n ih =>
+    simp only [intervalSum]
+    have h : i+1+n = i+(n+1) := by omega
+    rw [h]
+    omega
+
+theorem interval_sum_add (f g : ℕ → ℤ) (i n : ℕ) :
+    intervalSum (fun j => f j+g j) i n =
+      intervalSum f i n+intervalSum g i n := by
+  induction n with
+  | zero => rfl
+  | succ n ih => simp only [intervalSum,ih]; omega
+
+theorem interval_sum_translate (f : ℕ → ℤ) (i d n : ℕ) :
+    intervalSum (fun j => f (j+d)) i n = intervalSum f (i+d) n := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    simp only [intervalSum,ih]
+    have h : i+n+d=i+d+n := by omega
+    rw [h]
+
+theorem interval_sum_upper (f : ℕ → ℤ) (i n : ℕ) (c : ℤ)
+    (h : ∀ j : ℕ, j<n → f (i+j) ≤ c) :
+    intervalSum f i n ≤ (n : ℤ)*c := by
+  induction n with
+  | zero => simp [intervalSum]
+  | succ n ih =>
+    have h1 := ih (fun j hj => h j (by omega))
+    have h2 := h n (by omega)
+    simp only [intervalSum,Nat.cast_succ,add_mul,one_mul]
+    omega
+
+theorem interval_sum_lower (f : ℕ → ℤ) (i n : ℕ) (c : ℤ)
+    (h : ∀ j : ℕ, j<n → c ≤ f (i+j)) :
+    (n : ℤ)*c ≤ intervalSum f i n := by
+  induction n with
+  | zero => simp [intervalSum]
+  | succ n ih =>
+    have h1 := ih (fun j hj => h j (by omega))
+    have h2 := h n (by omega)
+    simp only [intervalSum,Nat.cast_succ,add_mul,one_mul]
+    omega
+
+theorem interval_sum_period (f : ℕ → ℤ) (n i : ℕ)
+    (hp : ∀ j, f (j+n) = f j) :
+    intervalSum f i n = intervalSum f 0 n := by
+  induction i with
+  | zero => rfl
+  | succ i ih =>
+    have h := interval_sum_shift f i n
+    rw [hp i] at h
+    omega
+
+theorem cyclic_window_sum (f : ℕ → ℤ) (n a : ℕ)
+    (hp : ∀ j, f (j+n) = f j) :
+    intervalSum (fun i => intervalSum f i a) 0 n =
+      (a : ℤ)*intervalSum f 0 n := by
+  induction a with
+  | zero =>
+    simp only [intervalSum,Nat.cast_zero,zero_mul]
+    clear hp
+    induction n with
+    | zero => rfl
+    | succ n ih => simp [intervalSum,ih]
+  | succ a ih =>
+    change intervalSum (fun i => intervalSum f i a + f (i+a)) 0 n = _
+    rw [interval_sum_add,ih,interval_sum_translate,zero_add,
+      interval_sum_period f n a hp,Nat.cast_succ,add_mul,one_mul]
+
+-- If a neighboring count can change by at most one, a missing integer
+-- target forces every position onto the same strict side of it.
+theorem interval_sum_hit (f : ℕ → ℤ) (n : ℕ) (q : ℤ)
+    (hn : 0<n)
+    (hstep : ∀ j, f (j+1) ≤ f j+1 ∧ f j ≤ f (j+1)+1)
+    (hl : (n : ℤ)*(q-1) < intervalSum f 0 n)
+    (hr : intervalSum f 0 n < (n : ℤ)*(q+1)) :
+    ∃ j : ℕ, j<n ∧ f j=q := by
+  by_contra h
+  have he (j : ℕ) (hj : j<n) : f j ≠ q := by
+    intro hh
+    exact h ⟨j,hj,hh⟩
+  have h0 := he 0 hn
+  by_cases hs : f 0 < q
+  · have allLow (j : ℕ) : j<n → f j ≤ q-1 := by
+      induction j with
+      | zero => omega
+      | succ j ih =>
+        intro hj
+        have h1 := ih (by omega)
+        have h2 := (hstep j).1
+        have h3 := he (j+1) hj
+        omega
+    have hu := interval_sum_upper f 0 n (q-1) (by
+      intro j hj
+      simpa only [zero_add] using allLow j hj)
+    omega
+  · have allHigh (j : ℕ) : j<n → q+1 ≤ f j := by
+      induction j with
+      | zero => omega
+      | succ j ih =>
+        intro hj
+        have h1 := ih (by omega)
+        have h2 := (hstep j).2
+        have h3 := he (j+1) hj
+        omega
+    have hh := interval_sum_lower f 0 n (q+1) (by
+      intro j hj
+      simpa only [zero_add] using allHigh j hj)
+    omega
+
+theorem cyclic_window_floor_ceil (f : ℕ → ℤ) (n a : ℕ)
+    (hn : 0<n) (hp : ∀ j, f (j+n) = f j)
+    (hb : ∀ j, 0 ≤ f j ∧ f j ≤ 1) :
+    let y := (a : ℤ)*intervalSum f 0 n
+    let q := y/(n : ℤ)
+    (∃ i : ℕ, i<n ∧ intervalSum f i a=q) ∧
+    (y%(n : ℤ) ≠ 0 → ∃ i : ℕ, i<n ∧ intervalSum f i a=q+1) := by
+  dsimp only
+  let y := (a : ℤ)*intervalSum f 0 n
+  let l : ℤ := n
+  let q := y/l
+  change (∃ i : ℕ, i<n ∧ intervalSum f i a=q) ∧
+    (y%l ≠ 0 → ∃ i : ℕ, i<n ∧ intervalSum f i a=q+1)
+  have hl : 0<l := by dsimp [l]; omega
+  have hr0 := Int.emod_nonneg y (ne_of_gt hl)
+  have hr1 := Int.emod_lt_of_pos y hl
+  have he : y%l+q*l=y := Int.emod_add_ediv' y l
+  have hsum : intervalSum (fun i => intervalSum f i a) 0 n=y :=
+    cyclic_window_sum f n a hp
+  have hstep (i : ℕ) : intervalSum f (i+1) a ≤ intervalSum f i a+1 ∧
+      intervalSum f i a ≤ intervalSum f (i+1) a+1 := by
+    have h := interval_sum_shift f i a
+    have h1 := hb i
+    have h2 := hb (i+a)
+    omega
+  have hlo : l*(q-1)<y := by
+    rw [mul_sub,mul_one,mul_comm l q]
+    omega
+  have hhi : y<l*(q+1) := by
+    rw [mul_add,mul_one,mul_comm l q]
+    omega
+  constructor
+  · apply interval_sum_hit (fun i => intervalSum f i a) n q hn hstep
+    · rw [hsum]; exact hlo
+    · rw [hsum]; exact hhi
+  · intro hnonzero
+    apply interval_sum_hit (fun i => intervalSum f i a) n (q+1) hn hstep
+    · rw [hsum]
+      change l*(q+1-1)<y
+      have hh : q+1-1=q := by omega
+      rw [hh,mul_comm l q]
+      omega
+    · rw [hsum]
+      change y<l*(q+1+1)
+      rw [mul_add,mul_add,mul_one,mul_comm l q]
+      omega
 
 end UDG.Matter.M03
