@@ -594,4 +594,216 @@ theorem cyclic_window_floor_ceil (f : ℕ → ℤ) (n a : ℕ)
       rw [mul_add,mul_add,mul_one,mul_comm l q]
       omega
 
+-- Read a single bit of the actual finite word; it is zero outside.
+def bitAt : Word → ℕ → ℤ
+  | [], _ => 0
+  | x::_, 0 => if x then 1 else 0
+  | _::w, k+1 => bitAt w k
+
+theorem prefixA_zero (w : Word) : prefixA w 0 = 0 := by
+  cases w <;> rfl
+
+theorem bitAt_bounds (w : Word) (i : ℕ) : 0 ≤ bitAt w i ∧ bitAt w i ≤ 1 := by
+  induction w generalizing i with
+  | nil => simp [bitAt]
+  | cons x w ih =>
+    cases i with
+    | zero => cases x <;> simp [bitAt,prefixA,prefixA_zero]
+    | succ i => exact ih i
+
+theorem prefixA_succ (w : Word) (i : ℕ) :
+    (prefixA w (i+1) : ℤ) = (prefixA w i : ℤ)+bitAt w i := by
+  induction w generalizing i with
+  | nil => simp [prefixA,bitAt]
+  | cons x w ih =>
+    cases i with
+    | zero => cases x <;> simp [bitAt,prefixA,prefixA_zero]
+    | succ i =>
+      have h := ih i
+      cases x <;> simp only [prefixA,bitAt,Nat.cast_add,Nat.cast_zero,Nat.cast_one] <;> omega
+
+theorem interval_sum_prefix (w : Word) (i a : ℕ) :
+    intervalSum (bitAt w) i a = (prefixA w (i+a) : ℤ)-(prefixA w i : ℤ) := by
+  induction a with
+  | zero => simp [intervalSum]
+  | succ a ih =>
+    simp only [intervalSum,ih]
+    have h := prefixA_succ w (i+a)
+    omega
+
+theorem bitAt_append_left (w v : Word) (i : ℕ) (hi : i<w.length) :
+    bitAt (w++v) i = bitAt w i := by
+  induction w generalizing i with
+  | nil => simp at hi
+  | cons x w ih =>
+    cases i with
+    | zero => rfl
+    | succ i => exact ih i (by simpa using hi)
+
+theorem bitAt_append_right (w v : Word) (i : ℕ) :
+    bitAt (w++v) (w.length+i) = bitAt v i := by
+  induction w with
+  | nil => simp
+  | cons x w ih =>
+    simp only [List.cons_append,List.length_cons]
+    have h : w.length+1+i = w.length+i+1 := by omega
+    rw [h]
+    exact ih
+
+theorem interval_sum_congr (f g : ℕ → ℤ) (i a : ℕ)
+    (h : ∀ j, j<a → f (i+j)=g (i+j)) :
+    intervalSum f i a = intervalSum g i a := by
+  induction a with
+  | zero => rfl
+  | succ a ih =>
+    simp only [intervalSum,ih (fun j hj => h j (by omega)),h a (by omega)]
+
+def periodicBit (w : Word) (i : ℕ) : ℤ := bitAt w (i%w.length)
+
+theorem periodicBit_return (w : Word) (i : ℕ) :
+    periodicBit w (i+w.length) = periodicBit w i := by
+  simp [periodicBit,Nat.add_mod]
+
+theorem periodicBit_left (w : Word) (i : ℕ) (hi : i<w.length) :
+    periodicBit w i = bitAt w i := by
+  simp [periodicBit,Nat.mod_eq_of_lt hi]
+
+theorem periodicBit_double (w : Word) (i : ℕ) (hi : i<2*w.length) :
+    periodicBit w i = bitAt (w++w) i := by
+  by_cases h : i<w.length
+  · rw [periodicBit_left w i h,bitAt_append_left w w i h]
+  · have hh : i=w.length+(i-w.length) := by omega
+    have hj : i-w.length<w.length := by omega
+    conv => lhs; rw [hh]
+    have hh' : w.length+(i-w.length)=(i-w.length)+w.length := by omega
+    rw [hh',periodicBit_return,periodicBit_left w _ hj]
+    conv => rhs; rw [hh]
+    rw [bitAt_append_right]
+
+theorem periodicBit_total (w : Word) :
+    intervalSum (periodicBit w) 0 w.length = (prefixA w w.length : ℤ) := by
+  rw [interval_sum_congr (periodicBit w) (bitAt w) 0 w.length (by
+    intro j hj
+    simpa only [zero_add] using periodicBit_left w j hj)]
+  rw [interval_sum_prefix]
+  simp [prefixA_zero]
+
+-- Actual consecutive windows, expressed as a predicate rather than
+-- storing a second factor list. A window in w++w is a circular window of w.
+def WindowCount (w : Word) (a : ℕ) (z : ℤ) : Prop :=
+  ∃ i : ℕ, i+a ≤ w.length ∧ intervalSum (bitAt w) i a=z
+
+theorem cyclic_word_window (w : Word) (i a : ℕ) (hi : i<w.length)
+    (ha : a≤w.length) :
+    intervalSum (periodicBit w) i a = intervalSum (bitAt (w++w)) i a := by
+  apply interval_sum_congr
+  intro j hj
+  apply periodicBit_double
+  omega
+
+theorem word_window_floor_ceil (w : Word) (a : ℕ) (hn : 0<w.length)
+    (ha : a≤w.length) :
+    let y := (a : ℤ)*(prefixA w w.length : ℤ)
+    let q := y/(w.length : ℤ)
+    WindowCount (w++w) a q ∧
+      (y%(w.length : ℤ)≠0 → WindowCount (w++w) a (q+1)) := by
+  have h := cyclic_window_floor_ceil (periodicBit w) w.length a hn
+    (periodicBit_return w) (fun j => bitAt_bounds w (j%w.length))
+  dsimp only at h ⊢
+  rw [periodicBit_total] at h
+  constructor
+  · obtain ⟨i,hi,hq⟩ := h.1
+    refine ⟨i,by simp only [List.length_append]; omega,?_⟩
+    rwa [cyclic_word_window w i a hi ha] at hq
+  · intro hn'
+    obtain ⟨i,hi,hq⟩ := h.2 hn'
+    refine ⟨i,by simp only [List.length_append]; omega,?_⟩
+    rwa [cyclic_word_window w i a hi ha] at hq
+
+theorem mechanical_actual_window (w : Word) (s : ℤ) (hm : Mechanical w s)
+    (i a : ℕ) (h : i+a ≤ w.length) :
+    let y := (a : ℤ)*(prefixA w w.length : ℤ)
+    let q := y/(w.length : ℤ)
+    intervalSum (bitAt w) i a=q ∨
+      (y%(w.length : ℤ)≠0 ∧ intervalSum (bitAt w) i a=q+1) := by
+  obtain ⟨hn,hs,hs',hp⟩ := hm
+  dsimp only
+  rw [interval_sum_prefix,hp (i+a) h,hp i (by omega)]
+  push_cast
+  have he : ((i : ℤ)+(a : ℤ))*(prefixA w w.length : ℤ)+s =
+      ((i : ℤ)*(prefixA w w.length : ℤ)+s)+(a : ℤ)*(prefixA w w.length : ℤ) := by ring
+  rw [he]
+  exact mechanical_window (w.length : ℤ) ((i : ℤ)*(prefixA w w.length : ℤ)+s)
+    ((a : ℤ)*(prefixA w w.length : ℤ)) (by omega)
+
+theorem mechanical_counts_in_double (w v : Word) (s : ℤ) (hm : Mechanical w s)
+    (hl : w.length=v.length)
+    (hc : prefixA w w.length=prefixA v v.length)
+    (a : ℕ) (z : ℤ) (hw : WindowCount w a z) :
+    WindowCount (v++v) a z := by
+  obtain ⟨i,hi,hz⟩ := hw
+  have hn : 0<v.length := by have := hm.1; omega
+  have ha : a≤v.length := by omega
+  have h := mechanical_actual_window w s hm i a hi
+  dsimp only at h
+  rw [hz,hl,hc] at h
+  have hv := word_window_floor_ceil v a hn ha
+  dsimp only at hv
+  rcases h with he | ⟨hr,he⟩
+  · rw [he]
+    exact hv.1
+  · rw [he]
+    exact hv.2 hr
+
+theorem prefixA_total_read (w : Word) :
+    (prefixA w w.length : ℤ) = (readCounts w).2 := by
+  induction w with
+  | nil => rfl
+  | cons x w ih =>
+    cases x
+    · rw [read_counts_cons_false]
+      change ((0+prefixA w w.length : ℕ) : ℤ) = (readCounts w).2
+      simpa using ih
+    · rw [read_counts_cons_true]
+      change ((1+prefixA w w.length : ℕ) : ℤ) = (readCounts w).2+1
+      rw [Nat.cast_add,Nat.cast_one,ih]
+      omega
+
+theorem read_counts_length (w : Word) :
+    (w.length : ℤ)=(readCounts w).1+(readCounts w).2 := by
+  induction w with
+  | nil => rfl
+  | cons x w ih =>
+    cases x
+    · rw [read_counts_cons_false,List.length_cons,Nat.cast_succ]
+      simp only [Prod.fst,Prod.snd]
+      omega
+    · rw [read_counts_cons_true,List.length_cons,Nat.cast_succ]
+      simp only [Prod.fst,Prod.snd]
+      omega
+
+theorem g_s_iter_counts (x : Bool) (n : ℕ) :
+    readCounts (morphIter [false,false,true] [false,true] n [x]) =
+      readCounts (morphIter [false,false,true] [true,false] n [x]) := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    simp only [morphIter,rooted_count_G,rooted_count_S,ih]
+
+theorem g_counts_in_s_double (x : Bool) (n a : ℕ) (z : ℤ)
+    (h : WindowCount (morphIter [false,false,true] [false,true] n [x]) a z) :
+    WindowCount
+      (morphIter [false,false,true] [true,false] n [x]++
+        morphIter [false,false,true] [true,false] n [x]) a z := by
+  have hc := g_s_iter_counts x n
+  apply mechanical_counts_in_double _ _ (intercept x n) (mechanical_iter_G x n) _ _ a z h
+  · have hG := read_counts_length (morphIter [false,false,true] [false,true] n [x])
+    have hS := read_counts_length (morphIter [false,false,true] [true,false] n [x])
+    rw [hc] at hG
+    omega
+  · have hG := prefixA_total_read (morphIter [false,false,true] [false,true] n [x])
+    have hS := prefixA_total_read (morphIter [false,false,true] [true,false] n [x])
+    rw [hc] at hG
+    omega
+
 end UDG.Matter.M03
