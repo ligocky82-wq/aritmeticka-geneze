@@ -629,6 +629,7 @@ theorem interval_sum_prefix (w : Word) (i a : ℕ) :
   | succ a ih =>
     simp only [intervalSum,ih]
     have h := prefixA_succ w (i+a)
+    rw [← Nat.add_assoc i a 1]
     omega
 
 theorem bitAt_append_left (w v : Word) (i : ℕ) (hi : i<w.length) :
@@ -746,7 +747,7 @@ theorem mechanical_counts_in_double (w v : Word) (s : ℤ) (hm : Mechanical w s)
   have ha : a≤v.length := by omega
   have h := mechanical_actual_window w s hm i a hi
   dsimp only at h
-  rw [hz,hl,hc] at h
+  rw [hz,hc,hl] at h
   have hv := word_window_floor_ceil v a hn ha
   dsimp only at hv
   rcases h with he | ⟨hr,he⟩
@@ -805,5 +806,220 @@ theorem g_counts_in_s_double (x : Bool) (n a : ℕ) (z : ℤ)
     have hS := prefixA_total_read (morphIter [false,false,true] [true,false] n [x])
     rw [hc] at hG
     omega
+
+theorem interval_sum_embed (pre mid post : Word) (i a : ℕ) (h : i+a ≤ mid.length) :
+    intervalSum (bitAt (pre++mid++post)) (pre.length+i) a =
+      intervalSum (bitAt mid) i a := by
+  have h0 : pre.length+i=i+pre.length := by omega
+  rw [h0,← interval_sum_translate (bitAt (pre++mid++post)) i pre.length a]
+  apply interval_sum_congr
+  intro j hj
+  have he : i+j+pre.length = pre.length+(i+j) := by omega
+  simp only [List.append_assoc]
+  rw [he,bitAt_append_right,bitAt_append_left mid post (i+j) (by omega)]
+
+theorem window_embed (pre mid post : Word) (a : ℕ) (z : ℤ)
+    (h : WindowCount mid a z) :
+    WindowCount (pre++mid++post) a z := by
+  obtain ⟨i,hi,hz⟩ := h
+  refine ⟨pre.length+i,by simp only [List.length_append]; omega,?_⟩
+  rw [interval_sum_embed pre mid post i a hi,hz]
+
+-- Compare the two prefixes of an equality of concatenated words.
+theorem append_prefix_compare (x u v y : Word)
+    (h : x++u=v++y) :
+    (∃ t : Word, x=v++t ∧ y=t++u) ∨
+      (∃ t : Word, v=x++t ∧ u=t++y) := by
+  induction x generalizing v with
+  | nil =>
+    right
+    refine ⟨v,by simp,?_⟩
+    simpa using h
+  | cons a xs ih =>
+    cases v with
+    | nil =>
+      left
+      refine ⟨a::xs,by simp,?_⟩
+      simpa using h.symm
+    | cons b vs =>
+      have hh : a=b ∧ xs++u=vs++y := by simpa using h
+      obtain ⟨rfl,hh⟩ := hh
+      rcases ih vs hh with ⟨t,h1,h2⟩ | ⟨t,h1,h2⟩
+      · exact Or.inl ⟨t,by simp [h1],h2⟩
+      · exact Or.inr ⟨t,by simp [h1],h2⟩
+
+def Rotation (x y : Word) : Prop :=
+  ∃ u v : Word, x=u++v ∧ y=v++u
+
+theorem conjugacy_rotation (x y u : Word) (h : x++u=u++y) :
+    Rotation x y := by
+  by_cases hx : x=[]
+  · subst x
+    have hh := congrArg List.length h
+    simp only [List.length_append,List.length_nil,zero_add] at hh
+    cases y with
+    | nil => exact ⟨[],[],rfl,rfl⟩
+    | cons b ys => simp at hh
+  · rcases append_prefix_compare x u u y h with ⟨t,h1,h2⟩ | ⟨t,h1,h2⟩
+    · exact ⟨u,t,h1,h2⟩
+    · have hlen : 0<x.length := by
+        cases x with
+        | nil => contradiction
+        | cons a xs => simp
+      have h' : x++t=t++y := h1.symm.trans h2
+      have hlt : t.length<u.length := by
+        rw [h1,List.length_append]
+        omega
+      exact conjugacy_rotation x y t h'
+termination_by u.length
+decreasing_by exact hlt
+
+theorem rotation_window_double (x y : Word) (a : ℕ) (z : ℤ)
+    (hr : Rotation x y) (hx : WindowCount x a z) :
+    WindowCount (y++y) a z := by
+  obtain ⟨u,v,rfl,rfl⟩ := hr
+  have h := window_embed v (u++v) u a z hx
+  simpa only [List.append_assoc] using h
+
+theorem morphIter_append (u v w x : Word) (n : ℕ) :
+    morphIter u v n (w++x)=morphIter u v n w++morphIter u v n x := by
+  induction n with
+  | zero => rfl
+  | succ n ih => simp only [morphIter,ih,morph_append]
+
+theorem morphIter_add (u v w : Word) (n k : ℕ) :
+    morphIter u v n (morphIter u v k w)=morphIter u v (n+k) w := by
+  induction n with
+  | zero => simp [morphIter]
+  | succ n ih => simp only [Nat.succ_add,morphIter,ih]
+
+def FamilyCount (u v : Word) (a : ℕ) (z : ℤ) : Prop :=
+  ∃ n : ℕ, WindowCount (morphIter u v n [false]) a z
+
+def LegalBB (u v : Word) : Prop :=
+  ∃ k : ℕ, ∃ pre post : Word, morphIter u v k [false]=pre++[false,false]++post
+
+theorem family_double (u v : Word) (n a : ℕ) (z : ℤ) (hb : LegalBB u v)
+    (hw : WindowCount (morphIter u v n [false]++morphIter u v n [false]) a z) :
+    FamilyCount u v a z := by
+  obtain ⟨k,pre,post,hk⟩ := hb
+  refine ⟨n+k,?_⟩
+  rw [← morphIter_add,hk]
+  change WindowCount (morphIter u v n (pre++([false]++[false])++post)) a z
+  simp only [morphIter_append]
+  simpa only [List.append_assoc] using window_embed
+    (morphIter u v n pre) (morphIter u v n [false]++morphIter u v n [false])
+    (morphIter u v n post) a z hw
+
+theorem conjugate_family (c : Bool) (u v : Word) (a : ℕ) (z : ℤ)
+    (hb : LegalBB (u++[c]) (v++[c]))
+    (h : FamilyCount (c::u) (c::v) a z) :
+    FamilyCount (u++[c]) (v++[c]) a z := by
+  obtain ⟨n,hx⟩ := h
+  apply family_double _ _ n a z hb
+  apply rotation_window_double _ _ a z _ hx
+  exact conjugacy_rotation _ _ _ (iter_conjugacy c u v n [false])
+
+theorem conjugate_family_back (c : Bool) (u v : Word) (a : ℕ) (z : ℤ)
+    (hb : LegalBB (c::u) (c::v))
+    (h : FamilyCount (u++[c]) (v++[c]) a z) :
+    FamilyCount (c::u) (c::v) a z := by
+  obtain ⟨n,hx⟩ := h
+  apply family_double _ _ n a z hb
+  apply rotation_window_double _ _ a z _ hx
+  obtain ⟨l,r,hl,hr⟩ := conjugacy_rotation _ _ _ (iter_conjugacy c u v n [false])
+  exact ⟨r,l,hr,hl⟩
+
+-- A factor as an actual list decomposition; its count agrees with the
+-- interval counter above. This also yields the reversal without any fit.
+theorem window_factor (w : Word) (a : ℕ) (z : ℤ)
+    (h : WindowCount w a z) :
+    ∃ pre mid post : Word, w=pre++mid++post ∧ mid.length=a ∧
+      (prefixA mid mid.length : ℤ)=z := by
+  obtain ⟨i,hi,hz⟩ := h
+  let pre := w.take i
+  let mid := (w.drop i).take a
+  let post := (w.drop i).drop a
+  have hpre : pre.length=i := by
+    simp [pre,Nat.min_eq_left (by omega : i≤w.length)]
+  have hmid : mid.length=a := by
+    have hh : a≤w.length-i := by omega
+    simp [mid,List.length_drop,Nat.min_eq_left hh]
+  have hw : w=pre++mid++post := by
+    simp [pre,mid,post,List.append_assoc,List.take_append_drop]
+  refine ⟨pre,mid,post,hw,hmid,?_⟩
+  have hh := interval_sum_embed pre mid post 0 a (by omega)
+  rw [← hw,hpre,add_zero,hz,interval_sum_prefix,zero_add,prefixA_zero] at hh
+  simp only [Nat.cast_zero,sub_zero] at hh
+  rw [hmid]
+  exact hh.symm
+
+theorem prefixA_total_reverse (w : Word) :
+    (prefixA w.reverse w.reverse.length : ℤ)=(prefixA w w.length : ℤ) := by
+  rw [prefixA_total_read,prefixA_total_read]
+  simp [readCounts]
+
+theorem window_reverse (w : Word) (a : ℕ) (z : ℤ) (h : WindowCount w a z) :
+    WindowCount w.reverse a z := by
+  obtain ⟨pre,mid,post,hw,hm,hz⟩ := window_factor w a z h
+  have hr : mid.reverse.length=a := by simpa using hm
+  have hmid : WindowCount mid.reverse a z := by
+    refine ⟨0,by omega,?_⟩
+    rw [interval_sum_prefix,zero_add,prefixA_zero]
+    simp only [Nat.cast_zero,sub_zero]
+    rw [← hr,prefixA_total_reverse,hz]
+  have hh := window_embed post.reverse mid.reverse pre.reverse a z hmid
+  rw [hw]
+  simpa only [List.reverse_append,List.append_assoc] using hh
+
+theorem family_reverse (u v : Word) (a : ℕ) (z : ℤ)
+    (h : FamilyCount u v a z) : FamilyCount u.reverse v.reverse a z := by
+  obtain ⟨n,hw⟩ := h
+  have hr := window_reverse _ a z hw
+  rw [iter_reverse] at hr
+  exact ⟨n,by simpa using hr⟩
+
+-- The witnesses for bb are finite and are checked by ordinary Lean reduction.
+theorem bb_G : LegalBB [false,false,true] [false,true] := by
+  exact ⟨2,[false,true],[true],by decide⟩
+
+theorem bb_S : LegalBB [false,false,true] [true,false] := by
+  exact ⟨2,[],[true,true,false],by decide⟩
+
+theorem bb_abb_ab : LegalBB [true,false,false] [true,false] := by
+  exact ⟨2,[true],[true,false],by decide⟩
+
+theorem bb_bab_ba : LegalBB [false,true,false] [false,true] := by
+  exact ⟨3,[false,true,false,true],[true,false,true,false,false,true],by decide⟩
+
+theorem g_family_in_s (a : ℕ) (z : ℤ)
+    (h : FamilyCount [false,false,true] [false,true] a z) :
+    FamilyCount [false,false,true] [true,false] a z := by
+  obtain ⟨n,hw⟩ := h
+  exact family_double _ _ n a z bb_S (g_counts_in_s_double false n a z hw)
+
+-- The six word orderings from the original update, with no free choice.
+def SixFamily (a : ℕ) (z : ℤ) : Prop :=
+  FamilyCount [true,false,false] [true,false] a z ∨
+  FamilyCount [true,false,false] [false,true] a z ∨
+  FamilyCount [false,true,false] [true,false] a z ∨
+  FamilyCount [false,true,false] [false,true] a z ∨
+  FamilyCount [false,false,true] [true,false] a z ∨
+  FamilyCount [false,false,true] [false,true] a z
+
+theorem six_family_eq_s (a : ℕ) (z : ℤ) :
+    SixFamily a z ↔ FamilyCount [false,false,true] [true,false] a z := by
+  constructor
+  · intro h
+    rcases h with h | h | h | h | h | h
+    · exact g_family_in_s a z (conjugate_family true [false,false] [false] a z bb_G h)
+    · exact family_reverse _ _ a z h
+    · exact g_family_in_s a z (conjugate_family_back false [false,true] [true] a z bb_G h)
+    · have h1 := conjugate_family false [true,false] [true] a z bb_abb_ab h
+      exact g_family_in_s a z (conjugate_family true [false,false] [false] a z bb_G h1)
+    · exact h
+    · exact g_family_in_s a z h
+  · intro h
+    exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h))))
 
 end UDG.Matter.M03
