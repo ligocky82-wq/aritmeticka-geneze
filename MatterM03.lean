@@ -256,4 +256,174 @@ theorem mechanical_range_inclusion (l x y lo hi : ℤ) (hl : 0 < l)
   · have he := h2 hr
     omega
 
+
+-- Native prefix counter (a=true).  In particular it saturates at the
+-- end of the word; no rational or real-number representation is needed.
+def prefixA : Word → ℕ → ℕ
+  | [], _ => 0
+  | _::_, 0 => 0
+  | x::xs, k+1 => (if x then 1 else 0) + prefixA xs k
+
+theorem prefixA_le_total (w : Word) (k : ℕ) :
+    prefixA w k ≤ prefixA w w.length := by
+  induction w generalizing k with
+  | nil => simp [prefixA]
+  | cons x w ih =>
+    cases k with
+    | zero => simp [prefixA]
+    | succ k =>
+      simp only [List.length_cons, prefixA]
+      have h := ih k
+      omega
+
+def gWord (w : Word) : Word :=
+  morph [false,false,true] [false,true] w
+
+theorem gWord_length (w : Word) :
+    (gWord w).length = 2*w.length + prefixA w w.length := by
+  induction w with
+  | nil => rfl
+  | cons x w ih =>
+    cases x
+    · change (false::true::gWord w).length =
+        2*(w.length+1)+(0+prefixA w w.length)
+      simp only [List.length_cons, ih]
+      omega
+    · change (false::false::true::gWord w).length =
+        2*(w.length+1)+(1+prefixA w w.length)
+      simp only [List.length_cons, ih]
+      omega
+
+theorem gWord_total (w : Word) :
+    prefixA (gWord w) (gWord w).length = w.length := by
+  induction w with
+  | nil => rfl
+  | cons x w ih =>
+    cases x
+    · change prefixA (false::true::gWord w) ((gWord w).length+1+1) = w.length+1
+      change 0+(1+prefixA (gWord w) (gWord w).length) = w.length+1
+      omega
+    · change prefixA (false::false::true::gWord w) ((gWord w).length+1+1+1) = w.length+1
+      change 0+(0+(1+prefixA (gWord w) (gWord w).length)) = w.length+1
+      omega
+
+-- A complete a tile is reached iff its endpoint has been reached.
+-- This is the actual discrete word counterpart of mechanical_endpoint.
+theorem gWord_prefix_iff (w : Word) (k i : ℕ) (hi : i ≤ w.length) :
+    i ≤ prefixA (gWord w) k ↔ 2*i + prefixA w i ≤ k := by
+  induction w generalizing k i with
+  | nil =>
+    have hz : i = 0 := by simpa using hi
+    subst i
+    simp [prefixA, gWord, morph]
+  | cons x w ih =>
+    cases i with
+    | zero => simp [prefixA]
+    | succ i =>
+      have hi' : i ≤ w.length := by simpa only [List.length_cons, Nat.succ_le_succ_iff] using hi
+      cases x
+      · cases k with
+        | zero => simp [gWord, morph, prefixA] <;> omega
+        | succ k =>
+          cases k with
+          | zero => simp [gWord, morph, prefixA] <;> omega
+          | succ k =>
+            have h := ih k i hi'
+            change i+1 ≤ 0+(1+prefixA (gWord w) k) ↔
+              2*(i+1)+(0+prefixA w i) ≤ k+1+1
+            omega
+      · cases k with
+        | zero => simp [gWord, morph, prefixA] <;> omega
+        | succ k =>
+          cases k with
+          | zero => simp [gWord, morph, prefixA] <;> omega
+          | succ k =>
+            cases k with
+            | zero => simp [gWord, morph, prefixA] <;> omega
+            | succ k =>
+              have h := ih k i hi'
+              change i+1 ≤ 0+(0+(1+prefixA (gWord w) k)) ↔
+                2*(i+1)+(1+prefixA w i) ≤ k+1+1+1
+              omega
+
+-- Prefix mechanical law is a property of the word, not an assumption
+-- about nuclear data. The seed and preservation lemmas prove it.
+def Mechanical (w : Word) (s : ℤ) : Prop :=
+  0 < w.length ∧ 0 ≤ s ∧ s < (w.length : ℤ) ∧
+  ∀ k : ℕ, k ≤ w.length →
+    (prefixA w k : ℤ) =
+      ((k : ℤ)*(prefixA w w.length : ℤ)+s)/(w.length : ℤ)
+
+theorem mechanical_seed (x : Bool) : Mechanical [x] 0 := by
+  refine ⟨by decide, by decide, by decide, ?_⟩
+  intro k hk
+  have h : k = 0 ∨ k = 1 := by simp at hk; omega
+  rcases h with h | h <;> subst k <;> cases x <;> decide
+
+theorem mechanical_gWord (w : Word) (s : ℤ)
+    (hm : Mechanical w s) : Mechanical (gWord w) ((w.length : ℤ)-s-1) := by
+  obtain ⟨hn,hs,hs',hp⟩ := hm
+  let l : ℤ := w.length
+  let m : ℤ := prefixA w w.length
+  let L : ℤ := 2*l+m
+  let t : ℤ := l-s-1
+  have hl : 0 < l := by dsimp [l]; omega
+  have hm0 : 0 ≤ m := by dsimp [m]; omega
+  have hL : 0 < L := by dsimp [L]; omega
+  have ht : 0 ≤ t ∧ t < L := by dsimp [t,L,l]; omega
+  have hlen : ((gWord w).length : ℤ) = L := by
+    rw [gWord_length]
+    simp [L,l,m,Nat.cast_add,Nat.cast_mul]
+  have hcount : (prefixA (gWord w) (gWord w).length : ℤ) = l := by
+    rw [gWord_total]
+  refine ⟨by omega, by omega, by omega, ?_⟩
+  intro k hk
+  rw [hcount, hlen]
+  change (prefixA (gWord w) k : ℤ) = ((k : ℤ)*l+t)/L
+  let q : ℤ := ((k : ℤ)*l+t)/L
+  have hkl : (k : ℤ) ≤ L := by omega
+  have hq0 : 0 ≤ q := by
+    dsimp [q]
+    apply Int.ediv_nonneg
+    · have hprod : 0 ≤ (k : ℤ)*l := mul_nonneg (by omega) (by omega)
+      omega
+    · omega
+  have hq1 : q ≤ l := by
+    by_contra h
+    have hh : l+1 ≤ q := by omega
+    have hh' : (l+1)*L ≤ (k : ℤ)*l+t :=
+      (Int.le_ediv_iff_mul_le hL).mp hh
+    have hprod : (k : ℤ)*l ≤ L*l :=
+      mul_le_mul_of_nonneg_right hkl (by omega)
+    rw [add_mul, one_mul, mul_comm l L] at hh'
+    omega
+  have hiff (i : ℕ) (hi : i ≤ w.length) :
+      i ≤ prefixA (gWord w) k ↔ (i : ℤ) ≤ q := by
+    rw [gWord_prefix_iff w k i hi]
+    have hn' : 2*(i : ℤ)+(prefixA w i : ℤ) ≤ (k : ℤ) ↔
+        2*i+prefixA w i ≤ k := by norm_cast
+    rw [← hn', hp i hi]
+    change 2*(i : ℤ)+((i : ℤ)*m+s)/l ≤ (k : ℤ) ↔ (i : ℤ) ≤ q
+    rw [mechanical_endpoint l m s (i : ℤ) hl]
+    exact mechanical_count_inverse l m s (i : ℤ) (k : ℤ) hl hL
+  have hj : prefixA (gWord w) k ≤ w.length := by
+    have hh := prefixA_le_total (gWord w) k
+    rwa [gWord_total] at hh
+  have ha := (hiff _ hj).mp (Nat.le_refl _)
+  have hc : (q.toNat : ℤ) = q := Int.toNat_of_nonneg hq0
+  have hqn : q.toNat ≤ w.length := by omega
+  have hb := (hiff q.toNat hqn).mpr (by omega)
+  omega
+
+def intercept (x : Bool) : ℕ → ℤ
+  | 0 => 0
+  | n+1 => ((morphIter [false,false,true] [false,true] n [x]).length : ℤ)
+      - intercept x n - 1
+
+theorem mechanical_iter_G (x : Bool) (n : ℕ) :
+    Mechanical (morphIter [false,false,true] [false,true] n [x]) (intercept x n) := by
+  induction n with
+  | zero => exact mechanical_seed x
+  | succ n ih => exact mechanical_gWord _ _ ih
+
 end UDG.Matter.M03
