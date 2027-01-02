@@ -18,7 +18,7 @@ theorem clock_address_bijection :
       j.val%3=i.val ∧ j.val%4=s.val := by
   have hex : ∀ i : Fin 3, ∀ s : Fin 4, ∃ j : Fin 12,
       j.val%3=i.val ∧ j.val%4=s.val := by decide
-  have hinj : ∀ j k : Fin 12, j.val%3=k.val → j.val%4=k.val → j=k := by decide
+  have hinj : ∀ j k : Fin 12, j.val%3=k.val%3 → j.val%4=k.val%4 → j=k := by decide
   intro i s
   obtain ⟨j,hj⟩ := hex i s
   exact ⟨j,hj,fun k hk => hinj k j (hk.1.trans hj.1.symm) (hk.2.trans hj.2.symm)⟩
