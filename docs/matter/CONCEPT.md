@@ -45,10 +45,10 @@ Následující rozdělení odlišuje dokončení již doložených matematickýc
 | M03 Nuklidový registr | [79 Lean vět](../../MatterM03.lean), obecná věta six_family_eq_s, přesná konečná reprodukce | **Uzavřeno 2. 1. 2027**: [běh 53276255810](https://github.com/ligocky82-wq/aritmeticka-geneze/actions/runs/53276255810), zachování F/C/X a kandidátního registru. |
 | M04 Rodiny nuklidů | Již prokázaný izobarický a meziizobarický transport, polarita a primitivita jsou v M00 | Zachovat; další rozvoj izotopů, izotonů a izomerů patří do následné etapy. |
 | M05 Hmotnostní geometrie | [40 Lean vět](../../MatterM05.lean): Gram, první průchod, polarizace, D3, orientační a časová struktura; doklady v M05.md | Zachovat certifikovaný rozsah; skutečné jaderné hmotnosti, stabilita a další fyzikální výzkum nejsou přijímací podmínkou této etapy. |
-| M06 Krystaly a materiály | Dříve výpočetně doložené systémy nul a výběrové podmínky FCC a diamantové báze, stávající readFour a Dphase | Formalizovat pouze stávající celočíselné identity a podmínky vyhasnutí pro dané báze; ověřit Lean a audit. Nepřidávat nový model fyzikálního výběru mřížky konkrétní látky. |
-| M07 Kandidáti a predikce | Registrované aritmetické adresy, kandidátní ID, původ pravidla, referenční snapshot a existující externí štítky | [Zmrazení registru M07](M07.md) s kontrolními součty a reprodukcí; při uzavření M03/M06 znovu potvrdit nezměněný výstup. Nový průzkum a test fyzikální existence kandidátů je samostatný výzkum. |
+| M06 Krystaly a materiály | [30 Lean vět](../../MatterM06.lean), původní readFour, F a Dphase, podmínky FCC a diamantové báze | **Uzavřeno 2. 1. 2027**: [dokumentace M06](M06.md), [běh 53286166540](https://github.com/ligocky82-wq/aritmeticka-geneze/actions/runs/53286166540). Dané geometrické báze. |
+| M07 Kandidáti a predikce | [Zmrazený registr M07](M07.md), všechny adresy, ID a externí štítky | **Uzavřeno 2. 1. 2027**: závěrečná dvojí reprodukce po M03/M06, kontrolní součty nezměněny; [běh 53286166540](https://github.com/ligocky82-wq/aritmeticka-geneze/actions/runs/53286166540). |
 
-**Pořadí práce:** M03 (uzavřeno) → M06 → závěrečná reprodukční kontrola M07. Po jejich uzavření připravit společnou certifikovanou etapu, aniž by její uzávěrka vyžadovala rozšíření M01, M02, M04 nebo M05. Tyto sekce nejsou znovu otevírány kvůli novým hypotézám. M07 je již evidenčně zmrazen, aby se při dokončování M03 neměnil historický výstup.
+**Uzávěrka etapy:** M03 → M06 → M07 dokončeny. [Certifikovaná zdrojová revize ed7dba5](https://github.com/ligocky82-wq/aritmeticka-geneze/tree/ed7dba5abeabc4f9cde3dfced64a77d99d9c32c4) a [úspěšný běh Lean 53286166540](https://github.com/ligocky82-wq/aritmeticka-geneze/actions/runs/53286166540): 199 vět M00/M03/M05/M06, 614 auditovaných deklarací hmoty, žádná zakázaná závislost. M01, M02, M04 a M05 zůstávají v dohodnutém současném rozsahu. Další fyzikální výzkum je následná etapa.
 
 Pro M06 se omezuje rozsah na doložené identity: dvojice nulových kanálů readFour, rovinný rozdílový operátor a výběrové podmínky faktorů FCC a diamantové báze. Vstupem jsou dané geometrické báze. Nové odvození typu mřížky, fyzikálního obsazení nebo energetického měřítka je jiné výzkumné zadání.
 
@@ -93,6 +93,7 @@ python3 research/matter/core/verify_m00.py
 python3 research/matter/core/verify_reduction.py
 python3 research/matter/core/verify_m03.py
 python3 research/matter/core/verify_m05.py
+python3 research/matter/core/verify_m06.py
 python3 research/matter/audit/audit_m05.py
 python3 research/matter/audit/build_registry.py
 git diff --exit-code -- research/matter/core/native_addresses.csv research/matter/audit/candidates.csv
@@ -100,4 +101,4 @@ python3 research/matter/audit/build_registry.py --minimal
 git diff --exit-code -- research/matter/core/native_addresses.csv research/matter/audit/candidates.csv
 ```
 
-Přípravná větev obsahuje první Lean důkazy, nikoli prohlášení o dokončené certifikaci celého fyzikálního registru. Stav Lean se ověří v GitHub Actions. Neměnit historický commit, neodvozovat parametry z katalogu, nepřidávat kompenzační člen jen za účelem lepšího výsledku. Po splnění podmínek se připraví nová verze souhrnného důkazového korpusu a odborného textu.
+Stanovené matematické a reprodukční podmínky současné etapy byly splněny. Přípravná větev zachovává historické commity, žádné parametry nejsou odvozovány z referenčního katalogu. Další odborný text může odkazovat na certifikovanou revizi a na jednotlivé typy výsledků.
