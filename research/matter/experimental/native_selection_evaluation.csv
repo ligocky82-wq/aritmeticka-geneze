@@ -1,0 +1,15 @@
+rule,all_addresses,ref2023_hits,nubase26_nonhash_hits,absent_candidates,priority_hits,priority_hist_hits,priority_future_hits,new_element_priority_hits,selected_extrapolations,selected_extrapolations_absent,selected_new_Z,new_Z_priority_hits
+all,5713,2635,2616,2906,120,106,14,13,53,52,8,4
+primitive,3480,1603,1588,1771,60,54,6,6,31,31,7,4
+horizon_exact,61,56,59,2,2,0,2,2,3,2,2,2
+horizon_bracket,548,505,513,20,12,1,11,10,20,19,6,4
+first_control,2082,1851,1824,132,51,37,14,13,53,52,8,4
+both_paths,1679,1504,1503,118,37,23,14,13,53,52,8,4
+joint_primitive,1020,913,910,71,17,11,6,6,31,31,7,4
+joint_first_horizon,307,281,286,14,9,0,9,8,15,14,6,4
+joint_signed_first,540,497,505,20,12,1,11,10,20,19,6,4
+joint_first_factor,760,710,712,39,8,8,0,0,15,15,6,0
+joint_pareto,652,525,531,95,37,23,14,13,53,52,8,4
+joint_prev2,1469,1327,1324,95,37,23,14,13,53,52,8,4
+joint_prev2_next,1413,1278,1277,91,35,23,12,12,49,48,8,4
+joint_exit,56,49,47,4,2,0,2,1,4,4,3,1
