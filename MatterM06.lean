@@ -15,7 +15,13 @@ open UDG.Matter.M05
 -- The historical 12 coordinates: plane j % 3, slot j % 4.
 theorem clock_address_bijection :
     ∀ i : Fin 3, ∀ s : Fin 4, ∃! j : Fin 12,
+      j.val%3=i.val ∧ j.val%4=s.val := by
+  have hex : ∀ i : Fin 3, ∀ s : Fin 4, ∃ j : Fin 12,
       j.val%3=i.val ∧ j.val%4=s.val := by decide
+  have hinj : ∀ j k : Fin 12, j.val%3=k.val → j.val%4=k.val → j=k := by decide
+  intro i s
+  obtain ⟨j,hj⟩ := hex i s
+  exact ⟨j,hj,fun k hk => hinj k j (hk.1.trans hj.1.symm) (hk.2.trans hj.2.symm)⟩
 
 def clockVector (p n : Fin 3 → ℤ) : Fin 12 → ℤ :=
   ![p 0,n 1,p 2,n 0,p 1,n 2,p 0,n 1,p 2,n 0,p 1,n 2]
@@ -137,6 +143,8 @@ theorem occupied_collective_read (v : Address) (h : 0<A v) :
   rw [factor_clock]
   have hs := sum_U v
   simp only [U] at hs
+  change 0<2*(proton v 0+neutron v 0)+2*(proton v 1+neutron v 1)+
+    2*(proton v 2+neutron v 2)
   omega
 
 theorem advance_occupation (v : Address) (t : ℤ) (i : Fin 3) :
@@ -147,8 +155,10 @@ theorem advance_occupation (v : Address) (t : ℤ) (i : Fin 3) :
     simp only [advance,seed_p,seed_q]
     omega
   have ha' : A (advance v t)=A v+3*(5*t) := by omega
-  simp only [proton,neutron,hz,ha',occupation_return]
-  omega
+  constructor
+  · simp only [proton,hz,occupation_return]
+  · simp only [proton,neutron,hz,ha',occupation_return]
+    omega
 
 theorem advance_modes (v : Address) (t : ℤ) (i : Fin 3) :
     U (advance v t) i=U v i+5*t ∧ V (advance v t) i=V v i-t := by
@@ -165,7 +175,7 @@ theorem advance_relative_reads (v : Address) (t : ℤ) :
   have hv (i : Fin 3) : V (advance v t) i=V v i+(-t) := by
     have h := (advance_modes v t i).2
     omega
-  simp only [hu,hv,difference_translate]
+  simp [hu,hv,difference_translate]
 
 -- Spectral form of the existing Gram diagnostic for arbitrary plane vectors.
 -- The 96 cross-term is inherited from M05, not fitted here.
@@ -237,8 +247,9 @@ theorem diamond_pair_table (s : ℤ) :
     diamondPair s =
     if s%4=0 then (2,0) else if s%4=1 then (1,1) else
       if s%4=2 then (0,0) else (1,-1) := by
-  unfold diamondPair diamondSlots TASA.GenezeII.Phase.readFour
-  split_ifs <;> try omega <;> decide
+  have hr : s%4=0 ∨ s%4=1 ∨ s%4=2 ∨ s%4=3 := by omega
+  rcases hr with h | h | h | h <;>
+    simp [diamondPair,diamondSlots,TASA.GenezeII.Phase.readFour,h]
 
 theorem diamond_basis_table (s : ℤ) :
     diamondBasisNorm s=if s%4=0 then 4 else if s%4=2 then 0 else 2 := by
