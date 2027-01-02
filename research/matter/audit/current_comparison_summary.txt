@@ -1,0 +1,72 @@
+[ALL] count=3078
+NUBASE2020: {'absent': 2938, 'estimated_only': 125, 'nonhash_field': 15}
+NUBASE2026: {'absent': 2906, 'empty_fields': 2, 'estimated_only': 135, 'nonhash_field': 35}
+first_listed_2026_vs_2020=32
+present_2020_and_2026=140
+NUBASE2026_absent=2906
+FRDM2012 all: {'absent': 2442, 'nonpositive': 374, 'positive_four': 262}
+FRDM2012 NUBASE2026_absent: {'absent': 2432, 'nonpositive': 334, 'positive_four': 140}
+WS4 all: {'absent': 2334, 'nonpositive': 496, 'positive_four': 248}
+WS4 NUBASE2026_absent: {'absent': 2324, 'nonpositive': 452, 'positive_four': 130}
+BSkG3 all: {'absent': 2580, 'incomplete': 13, 'nonpositive': 255, 'positive_four': 230}
+BSkG3 NUBASE2026_absent: {'absent': 2570, 'incomplete': 13, 'nonpositive': 213, 'positive_four': 110}
+NUBASE2026_absent_with_any_model_mass=605
+NUBASE2026_absent_with_no_model_mass=2301
+NUBASE2026_absent_with_no_model_mass_and_Z_gt_N=2231
+NUBASE2026_absent_and_all_models_positive_four=98
+NUBASE2026_absent_and_at_least_two_models_positive_four_without_nonpositive=120
+
+[HISTORICAL] count=3025
+NUBASE2020: {'absent': 2886, 'estimated_only': 125, 'nonhash_field': 14}
+NUBASE2026: {'absent': 2854, 'empty_fields': 2, 'estimated_only': 135, 'nonhash_field': 34}
+first_listed_2026_vs_2020=32
+present_2020_and_2026=139
+NUBASE2026_absent=2854
+FRDM2012 all: {'absent': 2442, 'nonpositive': 336, 'positive_four': 247}
+FRDM2012 NUBASE2026_absent: {'absent': 2432, 'nonpositive': 296, 'positive_four': 126}
+WS4 all: {'absent': 2334, 'nonpositive': 463, 'positive_four': 228}
+WS4 NUBASE2026_absent: {'absent': 2324, 'nonpositive': 419, 'positive_four': 111}
+BSkG3 all: {'absent': 2529, 'incomplete': 13, 'nonpositive': 255, 'positive_four': 228}
+BSkG3 NUBASE2026_absent: {'absent': 2519, 'incomplete': 13, 'nonpositive': 213, 'positive_four': 109}
+NUBASE2026_absent_with_any_model_mass=553
+NUBASE2026_absent_with_no_model_mass=2301
+NUBASE2026_absent_with_no_model_mass_and_Z_gt_N=2231
+NUBASE2026_absent_and_all_models_positive_four=97
+NUBASE2026_absent_and_at_least_two_models_positive_four_without_nonpositive=106
+
+[EXTRAPOLATION] count=53
+NUBASE2020: {'absent': 52, 'nonhash_field': 1}
+NUBASE2026: {'absent': 52, 'nonhash_field': 1}
+first_listed_2026_vs_2020=0
+present_2020_and_2026=1
+NUBASE2026_absent=52
+FRDM2012 all: {'nonpositive': 38, 'positive_four': 15}
+FRDM2012 NUBASE2026_absent: {'nonpositive': 38, 'positive_four': 14}
+WS4 all: {'nonpositive': 33, 'positive_four': 20}
+WS4 NUBASE2026_absent: {'nonpositive': 33, 'positive_four': 19}
+BSkG3 all: {'absent': 51, 'positive_four': 2}
+BSkG3 NUBASE2026_absent: {'absent': 51, 'positive_four': 1}
+NUBASE2026_absent_with_any_model_mass=52
+NUBASE2026_absent_with_no_model_mass=0
+NUBASE2026_absent_with_no_model_mass_and_Z_gt_N=0
+NUBASE2026_absent_and_all_models_positive_four=1
+NUBASE2026_absent_and_at_least_two_models_positive_four_without_nonpositive=14
+
+[TWO_ANCHORS] count=6
+NUBASE2020: {'absent': 6}
+NUBASE2026: {'absent': 6}
+first_listed_2026_vs_2020=0
+present_2020_and_2026=0
+NUBASE2026_absent=6
+FRDM2012 all: {'nonpositive': 1, 'positive_four': 5}
+FRDM2012 NUBASE2026_absent: {'nonpositive': 1, 'positive_four': 5}
+WS4 all: {'nonpositive': 1, 'positive_four': 5}
+WS4 NUBASE2026_absent: {'nonpositive': 1, 'positive_four': 5}
+BSkG3 all: {'absent': 5, 'positive_four': 1}
+BSkG3 NUBASE2026_absent: {'absent': 5, 'positive_four': 1}
+NUBASE2026_absent_with_any_model_mass=6
+NUBASE2026_absent_with_no_model_mass=0
+NUBASE2026_absent_with_no_model_mass_and_Z_gt_N=0
+NUBASE2026_absent_and_all_models_positive_four=1
+NUBASE2026_absent_and_at_least_two_models_positive_four_without_nonpositive=5
+
